@@ -217,9 +217,9 @@ para(tf, "01", 11, LIGHT, first=True, align=PP_ALIGN.RIGHT, name="Arial")
 # ---------------------------------------------------------------- 02 三个问题 + 我的位置
 s = new("上周老师交代的三件事，今天逐一回答", "Three things I was asked to explain last week, answered one by one")
 qs = [
-    ("1", "什么是大模型微调？", "What is fine-tuning of a large model?", "第 3–8 页：从「模型只会猜下一个词」讲起，含增量预训练", "Slides 3–8: from first principles, incl. pretraining"),
-    ("2", "我的微调代码在哪、怎么跑、有哪些参数？", "Where is my code, how does it run, which parameters?", "第 9–11 页：流水线、train_lora.py、参数表", "Slides 9–11: pipeline, script, parameters"),
-    ("3", "什么会影响微调的结果？", "What affects the result of fine-tuning?", "第 12–14 页：数据、训练设置、基础模型", "Slides 12–14: data, settings, base model"),
+    ("1", "什么是大模型微调？", "What is fine-tuning of a large model?", "第 3–9 页：从「模型只会猜下一个词」讲起，含对齐和增量预训练", "Slides 3–9: from first principles, incl. alignment and pretraining"),
+    ("2", "我的微调代码在哪、怎么跑、有哪些参数？", "Where is my code, how does it run, which parameters?", "第 10–12 页：流水线、train_lora.py、参数表", "Slides 10–12: pipeline, script, parameters"),
+    ("3", "什么会影响微调的结果？", "What affects the result of fine-tuning?", "第 13–15 页：数据、训练设置、基础模型", "Slides 13–15: data, settings, base model"),
 ]
 y = 1.65
 for n, zh, en, sub, suben in qs:
@@ -295,7 +295,32 @@ for zh, en, tag, d, den, loss, fill, tc in cols:
 takeaway(s, "预训练教「知识」，微调教「怎么回答」。书生已经读过万卷书，我们让它专门学医学、再学会按要求答题。",
          "pretraining teaches knowledge; fine-tuning teaches how to answer.")
 
-# ---------------------------------------------------------------- 05 微调学什么
+# ---------------------------------------------------------------- 05 对齐: 泰迪熊的例子
+s = new("对齐是什么：斯坦福课上一个泰迪熊的例子", "What alignment means: a teddy-bear example from Stanford CME295")
+pic(s, "teddy.png", 0.75, 1.5, w=4.9, h=3.75)
+tf = tb(s, 0.75, 5.35, 4.9, 0.7)
+para(tf, "例子来自斯坦福 CME295 第 5 讲 · Stanford CME295, Lecture 5", 10.5, GRAY, first=True, align=PP_ALIGN.CENTER)
+b = box(s, 6.0, 1.5, 6.6, 0.85, BG3)
+tf = btf(b, MSO_ANCHOR.MIDDLE, 0.15)
+bi(tf, [("用户问：", NAVY, True), ("我的泰迪熊能放进洗衣机吗？", None, None)], "User: Can I put my teddy bear in the washer?", 15, first=True, space=0)
+ans = [("指令微调后  After SFT", GRAY, BG1, "「不行，会弄坏，试试手洗。」", "No, it might get damaged. Try hand washing it instead.", "内容是对的，但语气生硬"),
+       ("对齐后  After preference tuning (DPO)", TEAL, BG2, "「最好不要，你的泰迪熊可能会受伤，轻轻手洗更安全。」", "It's better not to. Your teddy bear could get hurt. A gentle hand wash is safer.", "意思一样，但更贴心")]
+y = 2.5
+for h, hc, fill, zh, en, note in ans:
+    b = box(s, 6.0, y, 6.6, 1.45, fill)
+    tf = btf(b, margin=0.14)
+    para(tf, h, 13.5, hc, True, first=True)
+    para(tf, zh, 15, BODY, space=3)
+    para(tf, en, 11, GRAY, space=2)
+    para(tf, "→ " + note, 12.5, hc, True, space=3)
+    y += 1.55
+tf = tb(s, 6.0, 5.6, 6.6, 0.65)
+bi(tf, [("怎么训：", NAVY, True), ("同一个问题配一好一坏两个回答（偏好对），让好回答的概率高于坏回答", None, None)],
+   "Train on preference pairs: the preferred answer should become more likely than the rejected one.", 12.5, first=True, space=0)
+takeaway(s, "对齐不教新知识，只调「怎么说」：在模型已经会的回答里，挑人更喜欢的那种。我们现在没做，以后可选。",
+         "alignment teaches no new facts; it shifts the model toward the answers people prefer. Optional for us later.")
+
+# ---------------------------------------------------------------- 06 微调学什么
 s = new("微调到底在学什么：一道题里只有答案算分", "What fine-tuning actually learns: only the answer tokens are scored")
 b = box(s, 0.75, 1.6, 5.75, 3.55, RGBColor(0x1E, 0x29, 0x3B))
 tf = btf(b, margin=0.18)
@@ -324,7 +349,7 @@ takeaway(s, "SLAKE 的答案大多只有一两个词，模型每道题只学到�
          "SLAKE answers are one or two words, so the model learns to answer very briefly.")
 
 
-# ---------------------------------------------------------------- 06 增量预训练
+# ---------------------------------------------------------------- 07 增量预训练
 s = new("增量预训练：先让模型读医学书，我是这样做的", "Continued pretraining (CPT): letting the model read medical text first")
 steps = [
     ("① 准备语料", "英文医学教材 29 本 + 临床指南 + 中文医学百科，切成 ≤1,000 token 一段，共 24,043 段、1,937 万 token，留 1% 做验证。",
@@ -359,7 +384,7 @@ for zh, en in why:
 takeaway(s, "损失降了 ≠ 模型变好。CPT 值不值得做看两点：语料够不够大，和要做的任务是不是同一种数据（我们要的是图文）。",
          "lower loss ≠ a better model; CPT pays off only with enough data of the same kind as the task (image + text).")
 
-# ---------------------------------------------------------------- 07 LoRA
+# ---------------------------------------------------------------- 08 LoRA
 s = new("为什么用 LoRA：原模型冻住，只训练旁边的小补丁", "Why LoRA: freeze the model, train only a small side patch")
 pic(s, "lora.png", 0.75, 1.5, w=5.4, h=3.1)
 tf = tb(s, 0.75, 4.7, 5.4, 1.3)
@@ -382,7 +407,7 @@ for i, (zh, en) in enumerate(pts):
 takeaway(s, "LoRA 只决定「改哪些参数」，不决定「学到什么」；学到什么由数据和损失决定。",
          "LoRA decides which parameters change, not what is learned; that comes from the data and the loss.")
 
-# ---------------------------------------------------------------- 08 模型结构
+# ---------------------------------------------------------------- 09 模型结构
 s = new("我们的模型：35B 混合专家，LoRA 能挂在哪", "Our model: a 35B mixture-of-experts VLM, and where LoRA can go")
 # 结构图
 xs = [0.75, 3.05, 5.35]
@@ -420,7 +445,7 @@ bi(tf, "看图的能力（视觉塔）不动，只调语言模型怎么理解和
 takeaway(s, "MoE 的专家挂不上 LoRA，是现在的限制，也可能是方法上的创新点：怎么高效地微调专家。",
          "experts cannot take LoRA today: a limitation, and a possible methodological contribution.")
 
-# ---------------------------------------------------------------- 09 流水线和代码位置
+# ---------------------------------------------------------------- 10 流水线和代码位置
 s = new("代码在哪：一条流水线，核心永远是同一个 train_lora.py", "Where the code is: one pipeline, always the same core training script")
 flow = [("① 转格式", "data/convert_*.py", "清洗、去重、测试集隔离"), ("② 训练", "train_lora.py", "挂 LoRA，存补丁"),
         ("③ 合并", "merge_lora.py", "补丁并回原模型"), ("④ 部署", "serve.sh", "LMDeploy，4 卡，OpenAI 格式接口"),
@@ -464,7 +489,7 @@ for t in ["python train/interns2/train_lora.py \\", "  --data <第②步数据> 
 takeaway(s, "不同实验不是不同代码，而是同一个训练脚本 + 不同的数据和参数。代码在仓库 MedLoRA 的 train/interns2/ 下。",
          "different experiments = the same script with different data and flags; code is in MedLoRA/train/interns2/.")
 
-# ---------------------------------------------------------------- 10 train_lora.py 六件事
+# ---------------------------------------------------------------- 11 train_lora.py 六件事
 s = new("train_lora.py 一共做 6 件事", "What train_lora.py does, in six steps")
 steps = [
     ("① 加载模型", "Load", "bf16 精度；按层切到 4 张卡（device_map=auto）；开梯度检查点，用时间换显存。"),
@@ -490,7 +515,7 @@ bi(tf, [("我自己修过的 bug：", RED, True), ("训练跑到第 1,745 步崩
    "A bug I fixed: a crash at step 1,745; the cached position offsets (rope_deltas) leaked between text-only and image batches; reset before every forward pass.",
    13.5, first=True, space=0)
 
-# ---------------------------------------------------------------- 11 参数表
+# ---------------------------------------------------------------- 12 参数表
 s = new("关键参数：每个数字是什么意思、调大调小会怎样", "Key hyperparameters: what each one means and what happens if you change it")
 rows = [
     ("参数 Parameter", "我们的值 Value", "大白话 Plain meaning", "调大 / 调小会怎样 Effect"),
@@ -523,7 +548,7 @@ for r, row in enumerate(rows):
 takeaway(s, "学习率不是拍脑袋定的：5e-5、1e-4、2e-4 各短跑 120 步，事先定好规则，选验证损失在最好值 1% 以内的最小学习率，结果是 1e-4。",
          "the learning rate was chosen by a pre-registered sweep (5e-5 / 1e-4 / 2e-4, 120 steps each) → 1e-4.", y=6.28, h=0.74)
 
-# ---------------------------------------------------------------- 12 影响因素一：数据
+# ---------------------------------------------------------------- 13 影响因素一：数据
 s = new("什么影响微调结果（一）：数据决定上限", "What affects the result (1): data sets the ceiling")
 pic(s, "mixer.png", 9.35, 1.55, w=3.25, h=1.85)
 cards = [
@@ -546,7 +571,7 @@ bi(tf, "3B 上也一样：混 300 道就拿回了混 900 道约 92% 的效果，
 takeaway(s, "数据的量、质量、格式和配比，决定了模型最多能学到什么；训练设置只能在这个上限以内调。",
          "the amount, quality, format and mixture of data set the ceiling; settings only tune within it.")
 
-# ---------------------------------------------------------------- 13 影响因素二：训练设置
+# ---------------------------------------------------------------- 14 影响因素二：训练设置
 s = new("什么影响微调结果（二）：训练设置", "What affects the result (2): training settings")
 cards = [
     ("5. 学习率", "Learning rate", "太大会学乱、忘掉旧本事；太小学不动。用学习率扫描来选，35B 消融里也试过 5e-5 和 2e-4。", "Chosen by sweep; 5e-5 and 2e-4 also tested in ablations."),
@@ -568,7 +593,7 @@ for i, (h, en, zh, zen) in enumerate(cards):
 takeaway(s, "做实验要「每次只改一样」（消融），重要结论至少跑 3 个种子，才能分清是真效果还是运气。",
          "change one thing at a time (ablation) and use at least 3 seeds before claiming an effect.")
 
-# ---------------------------------------------------------------- 14 影响因素三：基础模型和阶段
+# ---------------------------------------------------------------- 15 影响因素三：基础模型和阶段
 s = new("什么影响微调结果（三）：基础模型和训练阶段", "What affects the result (3): base model and training stages")
 rows = [("35B 模型 / Model", "SLAKE 封闭题", "SLAKE 开放题"),
         ("原版书生（不训练）Base", "84.4", "67.1"),
@@ -611,7 +636,7 @@ for i, (h, zh, en) in enumerate(pts):
 takeaway(s, "小数据下看不出预训练的作用，这正好说明下一步要换成大数据，再检验「先预训练、再微调」是否有用。",
          "with small data CPT shows no effect, so the next step is to re-test CPT → SFT on large data.")
 
-# ---------------------------------------------------------------- 15 总结
+# ---------------------------------------------------------------- 16 总结
 s = new("总结：三句话说清楚微调", "Summary: fine-tuning in three sentences")
 sums = [
     ("微调是什么", "What it is", "在已经训好的大模型上，用「问题 → 标准答案」的数据，继续跑「猜下一个词」的循环，只给答案算分，让它学会按我们要的方式回答医学问题。",
@@ -633,7 +658,7 @@ for i, (h, en, zh, zen) in enumerate(sums):
     para(tf, zen, 11, GRAY, space=3)
     y += 1.55
 
-# ---------------------------------------------------------------- 16 下一步
+# ---------------------------------------------------------------- 17 下一步
 s = new("下一步：用大数据，把预训练和微调的方法做扎实", "Next: large-scale data, and solid pretraining and fine-tuning methods")
 nxt = [
     ("数据", "Data", "找 Rafi、Redoan 要科学数据中心整理好的大规模多模态数据，先把格式转换跑通。", "Get the prepared large-scale data from the data team; convert first."),

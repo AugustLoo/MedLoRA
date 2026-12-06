@@ -352,7 +352,7 @@ PDF 用 Edge 无头打印, 重出前先关掉正开着的 PDF。不要把准备�
 ## 7. 待办 (2026-12-05)
 
 **12-03 / 12-04 导师纠偏, 以这段为准**: 用户的工作是**预训练和微调的方法**, 不是评测 (评测、证据由别人做); 先把「怎么微调」吃透, 下次周会 (12-10 或 12-17) 讲清楚「什么是大模型微调、什么影响微调结果」。数据以后找 Rafi、Redoan 要 (平台科学数据中心), 要在大数据上训; 论文要有方法上的创新; 毕设题目不变。下面 11-20 的漏报 / 种子 / 对照 / CheXbert 计划**暂停**。
-- 专题汇报 PPT: `python scripts/make_week12_ppt.py docs/weekly/Weekly_Report_Template.pptx docs/weekly/week12/Topic6_Week12_FineTuning.pptx` (16 页, 12-06 补了第 6 页增量预训练、LoRA 页的 QLoRA、模板一致这一因素; 沿用模板配色但版面自画; 配图在 `docs/weekly/week12/img/`, 由 Codex 生成; 讲稿 `docs/weekly/week12/Topic6_Week12_FineTuning_Script.md/.pdf`; docs/weekly 不进 git)。用户改过 PPT 或讲稿后就不要再重跑脚本覆盖。
+- 专题汇报 PPT: `python scripts/make_week12_ppt.py docs/weekly/Weekly_Report_Template.pptx docs/weekly/week12/Topic6_Week12_FineTuning.pptx` (17 页, 12-06 补了第 5 页对齐的泰迪熊例子 (CME295 第 5 讲, 配图 teddy.png)、第 7 页增量预训练、LoRA 页的 QLoRA、模板一致这一因素; 沿用模板配色但版面自画; 配图在 `docs/weekly/week12/img/`, 由 Codex 生成; 讲稿 `docs/weekly/week12/Topic6_Week12_FineTuning_Script.md/.pdf`; docs/weekly 不进 git)。用户改过 PPT 或讲稿后就不要再重跑脚本覆盖。
 - 下一步: 向数据组要大规模多模态数据并跑通格式转换; 大数据上重做 CPT → SFT; 调研同类文章找方法创新 (候选: MoE 专家的参数高效微调、数据配比与回放、分阶段训练)。
 
 以下是 11-20 的旧待办 (已暂停, 仅供查):
