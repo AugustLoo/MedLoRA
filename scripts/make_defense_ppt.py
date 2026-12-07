@@ -2,6 +2,7 @@
 
 用法: python scripts/make_defense_ppt.py docs/weekly/defense_1207/Proposal_Defense_LOO_CHUN_QIAN.pptx
 """
+import os
 import sys
 
 from pptx import Presentation
@@ -13,6 +14,7 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
 OUT = sys.argv[1]
+IMG = os.path.join(os.path.dirname(OUT), "img")
 NAVY = RGBColor(0x17, 0x3E, 0x73)
 BODY = RGBColor(0x27, 0x34, 0x49)
 GRAY = RGBColor(0x64, 0x74, 0x8B)
@@ -28,7 +30,7 @@ FONT = "Calibri"
 prs = Presentation()
 prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
 BLANK = prs.slide_layouts[6]
-N_TOTAL = 7
+N_TOTAL = 8
 PAGE = [0]
 
 
@@ -189,6 +191,23 @@ para(tf, "How results are judged", 16, NAVY, True, first=True)
 para(tf, "Fixed prompts and greedy decoding  ·  per-question predictions stored  ·  paired bootstrap 95 % "
          "confidence intervals  ·  key models trained with two seeds  ·  image-removed control", 14.5, BODY, space=6)
 takeaway(s, "Own training script: LLaMA-Factory does not support this MoE model; routed experts cannot take standard LoRA.")
+
+# ---------------------------------------------------------------- 4b 一个测试例子
+s = new("One test example: the fine-tuned model sees what the base model misses", "What the model does")
+_, tf = box(s, 0.95, 1.6, 4.1, 4.05, RGBColor(0x0B, 0x11, 0x1A))
+s.shapes.add_picture(os.path.join(IMG, "slake_xmlab102.jpg"), Inches(1.05), Inches(1.7), Inches(3.9), Inches(3.85))
+cap = tb(s, 0.6, 5.72, 4.8, 0.3)
+para(cap, "Chest CT, SLAKE test set (never used in training)", 11, GRAY, first=True, align=PP_ALIGN.CENTER)
+qs = [("What diseases are included in the picture?", "Lung cancer", "None", "Lung cancer"),
+      ("Is the lung healthy?", "No", "Yes", "No")]
+for i, (q, gold, base, ft) in enumerate(qs):
+    y = 1.6 + i * 2.3
+    _, tf = box(s, 5.45, y, 7.25, 2.1, BG1)
+    para(tf, [("Q:  ", TEAL, True), (q, NAVY, True)], 18, first=True)
+    para(tf, [("Correct answer:  ", GRAY, False), (gold, BODY, True)], 15, space=6)
+    para(tf, [("Base model:  ", GRAY, False), (base, RED, True), ("   ✗", RED, True)], 17, space=8)
+    para(tf, [("Fine-tuned model:  ", GRAY, False), (ft, TEAL, True), ("   ✓", TEAL, True)], 17, space=4)
+takeaway(s, "Over all 1,061 SLAKE test questions: closed 84.4 → 94.2, open 67.1 → 85.0.")
 
 # ---------------------------------------------------------------- 5 初步结果
 s = new("Preliminary results: the gains come from instruction tuning", "Feasibility & progress")
