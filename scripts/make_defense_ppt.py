@@ -1,0 +1,266 @@
+"""开题答辩 PPT (2026-12-07, 3 分钟): 英文, 7 页, 内容与表 3 开题报告一致。
+
+用法: python scripts/make_defense_ppt.py docs/weekly/defense_1207/Proposal_Defense_LOO_CHUN_QIAN.pptx
+"""
+import sys
+
+from pptx import Presentation
+from pptx.chart.data import CategoryChartData
+from pptx.dml.color import RGBColor
+from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION, XL_LABEL_POSITION
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.util import Inches, Pt
+
+OUT = sys.argv[1]
+NAVY = RGBColor(0x17, 0x3E, 0x73)
+BODY = RGBColor(0x27, 0x34, 0x49)
+GRAY = RGBColor(0x64, 0x74, 0x8B)
+LIGHT = RGBColor(0x94, 0xA3, 0xB8)
+TEAL = RGBColor(0x0F, 0x76, 0x6E)
+RED = RGBColor(0xB9, 0x1C, 0x1C)
+BG1 = RGBColor(0xF1, 0xF5, 0xF9)
+BG2 = RGBColor(0xE6, 0xF4, 0xF1)
+BG3 = RGBColor(0xEE, 0xF3, 0xFB)
+WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+FONT = "Calibri"
+
+prs = Presentation()
+prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
+BLANK = prs.slide_layouts[6]
+N_TOTAL = 7
+PAGE = [0]
+
+
+def tb(slide, x, y, w, h, anchor=MSO_ANCHOR.TOP, margin=0.05):
+    tf = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h)).text_frame
+    tf.word_wrap = True
+    tf.vertical_anchor = anchor
+    for side in ("left", "right", "top", "bottom"):
+        setattr(tf, f"margin_{side}", Inches(margin))
+    return tf
+
+
+def para(tf, parts, size, color=BODY, bold=False, align=PP_ALIGN.LEFT, space=0, first=False, bullet=False):
+    p = tf.paragraphs[0] if first and not tf.paragraphs[0].runs else tf.add_paragraph()
+    if align is not None:
+        p.alignment = align
+    p.space_before = Pt(space)
+    if isinstance(parts, str):
+        parts = [(parts, None, None)]
+    if bullet:
+        parts = [("•  ", TEAL, True)] + list(parts)
+    for text, c, b in parts:
+        r = p.add_run()
+        r.text = text
+        r.font.size, r.font.name = Pt(size), FONT
+        r.font.bold = bold if b is None else b
+        r.font.color.rgb = c or color
+    return p
+
+
+def box(slide, x, y, w, h, fill=BG1, line=None, shape=MSO_SHAPE.ROUNDED_RECTANGLE):
+    s = slide.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
+    s.shadow.inherit = False
+    s.fill.solid()
+    s.fill.fore_color.rgb = fill
+    if line is None:
+        s.line.fill.background()
+    else:
+        s.line.color.rgb = line
+        s.line.width = Pt(1.25)
+    if shape == MSO_SHAPE.ROUNDED_RECTANGLE:
+        s.adjustments[0] = 0.07
+    tf = s.text_frame
+    tf.word_wrap = True
+    tf.vertical_anchor = MSO_ANCHOR.TOP
+    for side in ("left", "right", "top", "bottom"):
+        setattr(tf, f"margin_{side}", Inches(0.13))
+    return s, tf
+
+
+def arrow(slide, x, y, w=0.38, h=0.32, color=LIGHT):
+    s = slide.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(x), Inches(y), Inches(w), Inches(h))
+    s.fill.solid()
+    s.fill.fore_color.rgb = color
+    s.line.fill.background()
+    s.shadow.inherit = False
+
+
+def new(title, kicker):
+    s = prs.slides.add_slide(BLANK)
+    PAGE[0] += 1
+    band = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, Inches(0.18), prs.slide_height)
+    band.fill.solid()
+    band.fill.fore_color.rgb = NAVY
+    band.line.fill.background()
+    tf = tb(s, 0.6, 0.3, 12.1, 0.5)
+    para(tf, kicker.upper(), 12, TEAL, True, first=True)
+    tf = tb(s, 0.6, 0.66, 12.1, 0.75)
+    para(tf, title, 28, NAVY, True, first=True)
+    tf = tb(s, 0.6, 7.0, 12.1, 0.3)
+    para(tf, [("LOO CHUN QIAN  ·  Proposal Defense  ·  ", LIGHT, False), (f"{PAGE[0]} / {N_TOTAL}", GRAY, True)],
+         10, first=True, align=PP_ALIGN.RIGHT)
+    return s
+
+
+def takeaway(s, text):
+    _, tf = box(s, 0.6, 6.2, 12.1, 0.62, BG2)
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    para(tf, [("Takeaway  ", TEAL, True), (text, BODY, False)], 15, first=True)
+
+
+# ---------------------------------------------------------------- 1 封面
+s = prs.slides.add_slide(BLANK)
+PAGE[0] += 1
+bg = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, prs.slide_width, prs.slide_height)
+bg.fill.solid()
+bg.fill.fore_color.rgb = NAVY
+bg.line.fill.background()
+acc = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.9), Inches(2.0), Inches(1.2), Inches(0.08))
+acc.fill.solid()
+acc.fill.fore_color.rgb = RGBColor(0x5E, 0xEA, 0xD4)
+acc.line.fill.background()
+tf = tb(s, 0.9, 1.2, 11.5, 0.6)
+para(tf, "UNDERGRADUATE THESIS PROPOSAL DEFENSE", 14, RGBColor(0x5E, 0xEA, 0xD4), True, first=True)
+tf = tb(s, 0.9, 2.3, 11.6, 2.0)
+para(tf, "Parameter-Efficient Incremental Pretraining and", 36, WHITE, True, first=True)
+para(tf, "Instructional Fine-Tuning of Medical Multimodal Models", 36, WHITE, True)
+tf = tb(s, 0.9, 4.75, 11.5, 1.6)
+para(tf, "LOO CHUN QIAN  ·  2023521460104  ·  Software Engineering, Batch 2023", 17, WHITE, first=True)
+para(tf, "Supervisor: Lei Xu  ·  College of Software Engineering, Sichuan University", 17, RGBColor(0xCB, 0xD5, 0xE1), space=6)
+para(tf, "7 December 2026", 15, RGBColor(0x94, 0xA3, 0xB8), space=14)
+
+# ---------------------------------------------------------------- 2 背景
+s = new("Open VLMs are weak on medical images, and full fine-tuning is too costly", "Background & motivation")
+items = [
+    ("Problem", "Open vision-language models are trained mostly on web data. On radiology and pathology images "
+                "they confuse modalities, use non-standard terms and rarely say “not sure”."),
+    ("Cost", "Full fine-tuning of a 35B model needs a GPU cluster. LoRA trains < 0.1 % of the parameters "
+             "and fits on one 4-GPU workstation."),
+    ("Gap", "Medical VLM papers report one end-to-end score. Which stage actually helps (continued pretraining or "
+            "instruction tuning), and at what cost to reliability, is rarely measured separately."),
+]
+for i, (h, t) in enumerate(items):
+    x = 0.6 + i * 4.1
+    _, tf = box(s, x, 1.75, 3.85, 4.2, BG3 if i < 2 else BG2)
+    para(tf, h, 22, NAVY if i < 2 else TEAL, True, first=True)
+    para(tf, t, 19, BODY, space=12)
+takeaway(s, "Research question: under a fixed parameter-efficient budget, which training stage improves a medical VLM?")
+
+# ---------------------------------------------------------------- 3 研究内容
+s = new("A three-stage LoRA pipeline, compared one stage at a time", "Research content")
+stages = [("①  Knowledge pretraining", "Medical textbooks, guidelines,\nChinese encyclopaedia\n19.4 M tokens · loss on every token", BG3, NAVY),
+          ("②  Instruction tuning", "8 datasets, 27,953 examples\n(image VQA + text QA +\nChinese dialogue) · loss on answers", BG2, TEAL),
+          ("③  Reasoning tuning", "13,000 exam questions\n“answer, then explanation”", BG3, NAVY)]
+for i, (h, t, fill, col) in enumerate(stages):
+    x = 0.6 + i * 4.2
+    _, tf = box(s, x, 1.7, 3.7, 2.05, fill)
+    para(tf, h, 18, col, True, first=True)
+    for ln in t.split("\n"):
+        para(tf, ln, 16, BODY, space=3)
+    if i < 2:
+        arrow(s, x + 3.75, 2.55)
+_, tf = box(s, 0.6, 4.0, 12.1, 1.95, BG1)
+para(tf, "Five models, each adds one step", 17, NAVY, True, first=True)
+para(tf, [("Base", NAVY, True), ("   ·   ", LIGHT, False), ("① only", NAVY, True), ("   ·   ", LIGHT, False),
+          ("A = ②", NAVY, True), ("   ·   ", LIGHT, False), ("B = ①→②", NAVY, True),
+          ("   ·   ", LIGHT, False), ("C = ①→②→③", NAVY, True)], 17, space=8)
+para(tf, [("B − A", TEAL, True), (" = effect of knowledge pretraining     ", BODY, False),
+          ("C − B", TEAL, True), (" = effect of reasoning tuning", BODY, False)], 16, space=8)
+takeaway(s, "Only one kind of data changes between two models, so each difference has one cause.")
+
+# ---------------------------------------------------------------- 4 方法与技术路线
+s = new("Technical route: data → LoRA training → serving → evaluation", "Methodology")
+steps = [("Data", ["Clean, de-duplicate", "Remove every test item", "from training data", "Licence record per source"]),
+         ("LoRA training", ["Intern-S2-Preview 35B MoE", "Attention + shared expert", "0.054 % trainable (19.2 M)", "rank 16, bf16, 4 × RTX 5090"]),
+         ("Merge & serve", ["Merge adapter into weights", "LMDeploy, 4-GPU parallel", "Same API path for every", "model, thinking off"]),
+         ("Evaluation", ["11 test sets, 5 groups:", "medical VQA, knowledge,", "reliability, general ability,", "missed abnormalities"])]
+for i, (h, lines) in enumerate(steps):
+    x = 0.6 + i * 3.1
+    _, tf = box(s, x, 1.7, 2.75, 2.75, BG3 if i % 2 == 0 else BG2)
+    para(tf, h, 18, NAVY if i % 2 == 0 else TEAL, True, first=True)
+    for ln in lines:
+        para(tf, ln, 15, BODY, space=5)
+    if i < 3:
+        arrow(s, x + 2.78, 2.9, 0.3, 0.3)
+_, tf = box(s, 0.6, 4.7, 12.1, 1.3, BG1)
+para(tf, "How results are judged", 16, NAVY, True, first=True)
+para(tf, "Fixed prompts and greedy decoding  ·  per-question predictions stored  ·  paired bootstrap 95 % "
+         "confidence intervals  ·  key models trained with two seeds  ·  image-removed control", 14.5, BODY, space=6)
+takeaway(s, "Own training script: LLaMA-Factory does not support this MoE model; routed experts cannot take standard LoRA.")
+
+# ---------------------------------------------------------------- 5 初步结果
+s = new("Preliminary results: the gains come from instruction tuning", "Feasibility & progress")
+cd = CategoryChartData()
+cd.categories = ["SLAKE closed", "SLAKE open", "PathVQA closed", "Child pneumonia"]
+cd.add_series("Base model", (84.4, 67.1, 80.1, 84.9))
+cd.add_series("Fine-tuned (A)", (94.2, 85.0, 92.2, 93.1))
+gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.5), Inches(1.6), Inches(6.6), Inches(4.45), cd)
+ch = gf.chart
+ch.has_legend = True
+ch.legend.position = XL_LEGEND_POSITION.TOP
+ch.legend.include_in_layout = False
+ch.legend.font.size = Pt(13)
+ch.font.name = FONT
+va = ch.value_axis
+va.minimum_scale, va.maximum_scale = 50, 100
+va.has_major_gridlines = True
+va.major_gridlines.format.line.color.rgb = RGBColor(0xE2, 0xE8, 0xF0)
+va.tick_labels.font.size = Pt(11)
+va.format.line.fill.background()
+ch.category_axis.tick_labels.font.size = Pt(12)
+plot = ch.plots[0]
+plot.gap_width, plot.overlap = 60, -10
+plot.has_data_labels = True
+dl = plot.data_labels
+dl.font.size, dl.font.bold = Pt(12), True
+dl.number_format, dl.number_format_is_linked = "0.0", False
+dl.position = XL_LABEL_POSITION.OUTSIDE_END
+for ser, col in zip(plot.series, (LIGHT, TEAL)):
+    ser.format.fill.solid()
+    ser.format.fill.fore_color.rgb = col
+_, tf = box(s, 7.35, 1.6, 5.35, 4.45, BG1)
+para(tf, "What we found (35B, all stages done)", 16, NAVY, True, first=True)
+finds = [[("Instruction tuning: ", TEAL, True), ("SLAKE +10 closed, +18 open; general ability kept", BODY, False)],
+         [("Knowledge pretraining: ", RED, True), ("no measurable gain, at two seeds", BODY, False)],
+         [("Reasoning tuning: ", RED, True), ("only +1.3 on pneumonia", BODY, False)],
+         [("300 three-class examples: ", TEAL, True), ("PubMedQA F1 61.4 → 66.3", BODY, False)],
+         [("Open issue: ", RED, True), ("more false alarms on adult chest X-rays", BODY, False)]]
+for f in finds:
+    para(tf, f, 14.5, space=9, bullet=True)
+takeaway(s, "The whole pipeline already runs end to end on 4 GPUs: ① 3.1 h, ② about 9 h, ③ 1.4 h.")
+
+# ---------------------------------------------------------------- 6 贡献与计划
+s = new("Expected contributions and work plan", "Contributions & schedule")
+_, tf = box(s, 0.6, 1.65, 6.15, 4.35, BG3)
+para(tf, "Expected contributions", 18, NAVY, True, first=True)
+contrib = ["Stage-by-stage measurement of what PEFT pretraining and fine-tuning each add to a 35B medical VLM, with intervals and seeds",
+           "Reliability measured with accuracy: yes/no bias, “maybe” answers, answer vs description",
+           "A reproducible bilingual pipeline, and where LoRA can / cannot be attached in an MoE VLM"]
+for i, c in enumerate(contrib):
+    para(tf, [(f"{i + 1}.  ", TEAL, True), (c, BODY, False)], 17, space=14)
+_, tf = box(s, 7.0, 1.65, 5.7, 4.35, BG1)
+para(tf, "Schedule", 18, NAVY, True, first=True)
+plan = [("Sep – Nov 2026", "Baselines, three-stage training, second seed  ✓"),
+        ("Dec 2026", "Opening report; Tables 1–3"),
+        ("Jan – Feb 2027", "Train on large-scale platform data; supplementary experiments"),
+        ("Mar – Apr 2027", "Thesis writing and revision"),
+        ("May 2027", "Final revision and defence")]
+for d, t in plan:
+    para(tf, [(d + "   ", TEAL, True), (t, BODY, False)], 16, space=13)
+takeaway(s, "Next: scale up with the platform’s multimodal data and explore efficient tuning of the routed experts.")
+
+# ---------------------------------------------------------------- 7 致谢
+s = prs.slides.add_slide(BLANK)
+PAGE[0] += 1
+bg = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, prs.slide_width, prs.slide_height)
+bg.fill.solid()
+bg.fill.fore_color.rgb = NAVY
+bg.line.fill.background()
+tf = tb(s, 0.9, 2.6, 11.5, 2.2)
+para(tf, "Thank you", 44, WHITE, True, first=True)
+para(tf, "Questions and suggestions are welcome", 20, RGBColor(0xCB, 0xD5, 0xE1), space=10)
+
+prs.save(OUT)
+print("saved", OUT, len(prs.slides), "slides")
