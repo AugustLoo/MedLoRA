@@ -140,8 +140,8 @@ items = [
                 "they confuse modalities, use non-standard terms and rarely say “not sure”."),
     ("Cost", "Full fine-tuning of a 35B model needs a GPU cluster. LoRA trains < 0.1 % of the parameters "
              "and fits on one 4-GPU workstation."),
-    ("Gap", "Medical VLM papers report one end-to-end score. Which stage actually helps (continued pretraining or "
-            "instruction tuning), and at what cost to reliability, is rarely measured separately."),
+    ("Gap", "Medical VLM papers report one end-to-end score. Which stage actually helps (incremental pretraining or "
+            "instruction fine-tuning), and at what cost to reliability, is rarely measured separately."),
 ]
 for i, (h, t) in enumerate(items):
     x = 0.6 + i * 4.1
@@ -152,9 +152,9 @@ takeaway(s, "Research question: under a fixed parameter-efficient budget, which 
 
 # ---------------------------------------------------------------- 3 研究内容
 s = new("A three-stage LoRA pipeline, compared one stage at a time", "Research content")
-stages = [("①  Knowledge pretraining", "Medical textbooks, guidelines,\nChinese encyclopaedia\n19.4 M tokens · loss on every token", BG3, NAVY),
-          ("②  Instruction tuning", "8 datasets, 27,953 examples\n(image VQA + text QA +\nChinese dialogue) · loss on answers", BG2, TEAL),
-          ("③  Reasoning tuning", "13,000 exam questions\n“answer, then explanation”", BG3, NAVY)]
+stages = [("①  Incremental pretraining", "Medical textbooks, guidelines,\nChinese medical encyclopedia\n19.4 M tokens · loss on every token", BG3, NAVY),
+          ("②  Instruction fine-tuning", "8 datasets, 27,953 examples\n(image Q&A + text Q&A +\nChinese dialogue) · loss on answers", BG2, TEAL),
+          ("③  Reasoning fine-tuning", "13,000 exam questions\n“answer, then explanation”", BG3, NAVY)]
 for i, (h, t, fill, col) in enumerate(stages):
     x = 0.6 + i * 4.2
     _, tf = box(s, x, 1.7, 3.7, 2.05, fill)
@@ -164,19 +164,19 @@ for i, (h, t, fill, col) in enumerate(stages):
     if i < 2:
         arrow(s, x + 3.75, 2.55)
 _, tf = box(s, 0.6, 4.0, 12.1, 1.95, BG1)
-para(tf, "Five models, each adds one step", 17, NAVY, True, first=True)
+para(tf, "Five models compared", 17, NAVY, True, first=True)
 para(tf, [("Base", NAVY, True), ("   ·   ", LIGHT, False), ("① only", NAVY, True), ("   ·   ", LIGHT, False),
           ("A = ②", NAVY, True), ("   ·   ", LIGHT, False), ("B = ①→②", NAVY, True),
           ("   ·   ", LIGHT, False), ("C = ①→②→③", NAVY, True)], 17, space=8)
-para(tf, [("B − A", TEAL, True), (" = effect of knowledge pretraining     ", BODY, False),
-          ("C − B", TEAL, True), (" = effect of reasoning tuning", BODY, False)], 16, space=8)
+para(tf, [("B − A", TEAL, True), (" = effect of incremental pretraining     ", BODY, False),
+          ("C − B", TEAL, True), (" = effect of reasoning fine-tuning", BODY, False)], 16, space=8)
 takeaway(s, "Only one kind of data changes between two models, so each difference has one cause.")
 
 # ---------------------------------------------------------------- 4 方法与技术路线
 s = new("Technical route: data → LoRA training → serving → evaluation", "Methodology")
-steps = [("Data", ["Clean, de-duplicate", "Remove every test item", "from training data", "Licence record per source"]),
-         ("LoRA training", ["Intern-S2-Preview 35B MoE", "Attention + shared expert", "0.054 % trainable (19.2 M)", "rank 16, bf16, 4 × RTX 5090"]),
-         ("Merge & serve", ["Merge adapter into weights", "LMDeploy, 4-GPU parallel", "Same API path for every", "model, thinking off"]),
+steps = [("Data", ["Clean, de-duplicate", "Remove every test item", "from training data", "License record per source"]),
+         ("LoRA training", ["Intern-S2-Preview 35B MoE", "LoRA on 250 linear layers", "0.054 % trainable (19.2 M)", "rank 16, bf16, 4 × RTX 5090"]),
+         ("Merge & serve", ["Merge adapter into weights", "Served by LMDeploy", "Same API path for every", "model, thinking mode off"]),
          ("Evaluation", ["11 test sets, 5 groups:", "medical VQA, knowledge,", "reliability, general ability,", "missed abnormalities"])]
 for i, (h, lines) in enumerate(steps):
     x = 0.6 + i * 3.1
@@ -207,12 +207,12 @@ for i, (q, gold, base, ft) in enumerate(qs):
     para(tf, [("Correct answer:  ", GRAY, False), (gold, BODY, True)], 15, space=6)
     para(tf, [("Base model:  ", GRAY, False), (base, RED, True), ("   ✗", RED, True)], 17, space=8)
     para(tf, [("Fine-tuned model:  ", GRAY, False), (ft, TEAL, True), ("   ✓", TEAL, True)], 17, space=4)
-takeaway(s, "Over all 1,061 SLAKE test questions: closed 84.4 → 94.2, open 67.1 → 85.0.")
+takeaway(s, "Over all 1,061 SLAKE test questions: closed-ended 84.4 → 94.2, open-ended 67.1 → 85.0.")
 
 # ---------------------------------------------------------------- 5 初步结果
-s = new("Preliminary results: the gains come from instruction tuning", "Feasibility & progress")
+s = new("Preliminary results: the gains come from instruction fine-tuning", "Feasibility & progress")
 cd = CategoryChartData()
-cd.categories = ["SLAKE closed", "SLAKE open", "PathVQA closed", "Child pneumonia"]
+cd.categories = ["SLAKE\nclosed-ended", "SLAKE\nopen-ended", "PathVQA\nclosed-ended", "Pediatric\npneumonia"]
 cd.add_series("Base model", (84.4, 67.1, 80.1, 84.9))
 cd.add_series("Fine-tuned (A)", (94.2, 85.0, 92.2, 93.1))
 gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.5), Inches(1.6), Inches(6.6), Inches(4.45), cd)
@@ -241,10 +241,10 @@ for ser, col in zip(plot.series, (LIGHT, TEAL)):
     ser.format.fill.fore_color.rgb = col
 _, tf = box(s, 7.35, 1.6, 5.35, 4.45, BG1)
 para(tf, "What we found (35B, all stages done)", 16, NAVY, True, first=True)
-finds = [[("Instruction tuning: ", TEAL, True), ("SLAKE +10 closed, +18 open; general ability kept", BODY, False)],
-         [("Knowledge pretraining: ", RED, True), ("no measurable gain, at two seeds", BODY, False)],
-         [("Reasoning tuning: ", RED, True), ("only +1.3 on pneumonia", BODY, False)],
-         [("300 three-class examples: ", TEAL, True), ("PubMedQA F1 61.4 → 66.3", BODY, False)],
+finds = [[("Instruction fine-tuning: ", TEAL, True), ("SLAKE +10 closed-ended, +18 open-ended; general ability kept", BODY, False)],
+         [("Incremental pretraining: ", RED, True), ("no measurable gain, at two seeds", BODY, False)],
+         [("Reasoning fine-tuning: ", RED, True), ("only +1.3 on pediatric pneumonia", BODY, False)],
+         [("300 yes/no/maybe examples: ", TEAL, True), ("PubMedQA macro-F1 61.4 → 66.3", BODY, False)],
          [("Open issue: ", RED, True), ("more false alarms on adult chest X-rays", BODY, False)]]
 for f in finds:
     para(tf, f, 14.5, space=9, bullet=True)
@@ -254,18 +254,18 @@ takeaway(s, "The whole pipeline already runs end to end on 4 GPUs: ① 3.1 h, �
 s = new("Expected contributions and work plan", "Contributions & schedule")
 _, tf = box(s, 0.6, 1.65, 6.15, 4.35, BG3)
 para(tf, "Expected contributions", 18, NAVY, True, first=True)
-contrib = ["Stage-by-stage measurement of what PEFT pretraining and fine-tuning each add to a 35B medical VLM, with intervals and seeds",
-           "Reliability measured with accuracy: yes/no bias, “maybe” answers, answer vs description",
-           "A reproducible bilingual pipeline, and where LoRA can / cannot be attached in an MoE VLM"]
+contrib = ["Stage-by-stage measurement of what parameter-efficient pretraining and fine-tuning each add to a 35B medical VLM, with confidence intervals and repeated seeds",
+           "Reliability measured alongside accuracy: yes/no bias, “maybe” answers, answer vs description",
+           "A reproducible bilingual pipeline, and where LoRA can / cannot be attached in a mixture-of-experts VLM"]
 for i, c in enumerate(contrib):
     para(tf, [(f"{i + 1}.  ", TEAL, True), (c, BODY, False)], 17, space=14)
 _, tf = box(s, 7.0, 1.65, 5.7, 4.35, BG1)
 para(tf, "Schedule", 18, NAVY, True, first=True)
 plan = [("Sep – Nov 2026", "Baselines, three-stage training, second seed  ✓"),
-        ("Dec 2026", "Opening report; Tables 1–3"),
+        ("Dec 2026", "Proposal defense; Tables 1–3"),
         ("Jan – Feb 2027", "Train on large-scale platform data; supplementary experiments"),
         ("Mar – Apr 2027", "Thesis writing and revision"),
-        ("May 2027", "Final revision and defence")]
+        ("May 2027", "Final revision and thesis defense")]
 for d, t in plan:
     para(tf, [(d + "   ", TEAL, True), (t, BODY, False)], 16, space=13)
 takeaway(s, "Next: scale up with the platform’s multimodal data and explore efficient tuning of the routed experts.")
