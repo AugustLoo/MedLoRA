@@ -281,5 +281,46 @@ tf = tb(s, 0.9, 2.6, 11.5, 2.2)
 para(tf, "Thank you", 44, WHITE, True, first=True)
 para(tf, "Questions and suggestions are welcome", 20, RGBColor(0xCB, 0xD5, 0xE1), space=10)
 
+# ---------------------------------------------------------------- 备注: 讲稿 (英文在上, 中文在下), 与提词器同一份
+NOTES = [
+    ("Good evening, teachers. I am LOO CHUN QIAN, and my supervisor is Lei Xu. My topic is parameter-efficient "
+     "incremental pretraining and instructional fine-tuning of medical multimodal models.",
+     "各位老师晚上好。我是 LOO CHUN QIAN，导师是徐蕾老师。我的题目是：医学多模态模型的参数高效增量预训练与指令微调。"),
+    ("On medical images, open vision-language models confuse modalities, use non-standard terms, and rarely admit "
+     "uncertainty. LoRA can adapt a 35B model by training less than 0.1 percent of its parameters. But most papers "
+     "report only one final score, so we do not know which training stage really helps. My research question is: "
+     "which stage improves a medical vision-language model?",
+     "在医学图像上，开源的视觉语言模型会把影像类型搞混、用词不规范，而且很少承认自己不确定。LoRA 只训练不到 0.1% 的参数，"
+     "就能让一个 35B 模型适应新领域。但大多数论文只报告一个最终分数，所以我们不知道到底是哪一步训练真正起了作用。"
+     "我的研究问题是：哪一步训练能提升医学视觉语言模型？"),
+    ("I build a three-stage LoRA pipeline. Stage one is incremental pretraining on medical textbooks and guidelines. "
+     "Stage two is instruction fine-tuning on eight datasets. Stage three is reasoning fine-tuning on exam questions. "
+     "Each model adds one stage, so B minus A shows the effect of pretraining, and C minus B the effect of reasoning fine-tuning.",
+     "我搭建了一条三步的 LoRA 训练流程。第一步用医学教材和指南做增量预训练，第二步用 8 个数据集做指令微调，第三步用考题做推理微调。"
+     "每个模型只多一步，所以 B 减 A 就是预训练的作用，C 减 B 就是推理微调的作用。"),
+    ("The technical route has four steps: data cleaning with all test questions removed, LoRA training on a 35B "
+     "mixture-of-experts model, merging and serving, and evaluation on eleven test sets with statistical tests.",
+     "技术路线分四步：数据清洗并删掉所有测试题、在 35B 混合专家模型上做 LoRA 训练、合并并部署、在 11 个测试集上评测并做统计检验。"),
+    ("Here is one test example. For this chest CT, the base model says there is no disease. After fine-tuning, the "
+     "model correctly answers lung cancer.",
+     "这是一个测试例子。对这张胸部 CT，原模型说没有病；微调之后，模型正确答出了肺癌。"),
+    ("All three stages have already been run. Instruction fine-tuning gives the main gains: SLAKE closed-ended "
+     "questions rise from 84 to 94, and general ability is kept. Incremental pretraining gives no measurable gain, "
+     "and reasoning fine-tuning only a small one.",
+     "三步训练都已经跑完。提升主要来自指令微调：SLAKE 是非题从 84 提高到 94，通用能力也没有下降。增量预训练没有可测的提升，推理微调的作用也很小。"),
+    ("My contributions are a stage-by-stage measurement, a reliability evaluation, and a reproducible pipeline. "
+     "Next, I will train on the platform's large-scale data and explore efficient tuning of the routed experts.",
+     "我的贡献是：分阶段的效果测量、可靠性评测、一条可复现的训练流程。下一步，我会用平台的大规模数据训练，并研究怎样高效地微调路由专家。"),
+    ("Thank you, teachers. I welcome your questions.", "谢谢各位老师，欢迎提问。"),
+]
+assert len(NOTES) == len(prs.slides)
+for sl, (en, zh) in zip(prs.slides, NOTES):
+    tf = sl.notes_slide.notes_text_frame
+    tf.text = en
+    p = tf.add_paragraph()
+    p.text = ""
+    p = tf.add_paragraph()
+    p.text = zh
+
 prs.save(OUT)
 print("saved", OUT, len(prs.slides), "slides")
