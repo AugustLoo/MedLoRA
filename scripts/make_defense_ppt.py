@@ -130,7 +130,7 @@ para(tf, "Parameter-Efficient Incremental Pretraining and", 36, WHITE, True, fir
 para(tf, "Instructional Fine-Tuning of Medical Multimodal Models", 36, WHITE, True)
 tf = tb(s, 0.9, 4.75, 11.5, 1.6)
 para(tf, "LOO CHUN QIAN  ·  2023521460104  ·  Software Engineering, Batch 2023", 17, WHITE, first=True)
-para(tf, "Supervisor: Lei Xu  ·  College of Software Engineering, Sichuan University", 17, RGBColor(0xCB, 0xD5, 0xE1), space=6)
+para(tf, "Supervisor: Dr. Lei Xu  ·  College of Software Engineering, Sichuan University", 17, RGBColor(0xCB, 0xD5, 0xE1), space=6)
 para(tf, "7 December 2026", 15, RGBColor(0x94, 0xA3, 0xB8), space=14)
 
 # ---------------------------------------------------------------- 2 背景
@@ -283,7 +283,7 @@ para(tf, "Questions and suggestions are welcome", 20, RGBColor(0xCB, 0xD5, 0xE1)
 
 # ---------------------------------------------------------------- 备注: 讲稿 (英文在上, 中文在下), 与提词器同一份
 NOTES = [
-    ("Good evening, teachers. I am LOO CHUN QIAN, and my supervisor is Lei Xu. My topic is parameter-efficient "
+    ("Good evening, teachers. I am LOO CHUN QIAN, and my supervisor is Dr. Lei Xu. My topic is parameter-efficient "
      "incremental pretraining and instructional fine-tuning of medical multimodal models.",
      "各位老师晚上好。我是 LOO CHUN QIAN，导师是徐蕾老师。我的题目是：医学多模态模型的参数高效增量预训练与指令微调。"),
     ("On medical images, open vision-language models confuse modalities, use non-standard terms, and rarely admit "
