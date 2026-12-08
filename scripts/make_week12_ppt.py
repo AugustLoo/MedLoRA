@@ -217,9 +217,9 @@ para(tf, "01", 11, LIGHT, first=True, align=PP_ALIGN.RIGHT, name="Arial")
 # ---------------------------------------------------------------- 02 三个问题 + 我的位置
 s = new("上周老师交代的三件事，今天逐一回答", "Three things I was asked to explain last week, answered one by one")
 qs = [
-    ("1", "什么是大模型微调？", "What is fine-tuning of a large model?", "第 3–9 页：从「模型只会猜下一个词」讲起，含对齐和增量预训练", "Slides 3–9: from first principles, incl. alignment and pretraining"),
-    ("2", "我的微调代码在哪、怎么跑、有哪些参数？", "Where is my code, how does it run, which parameters?", "第 10–12 页：流水线、train_lora.py、参数表", "Slides 10–12: pipeline, script, parameters"),
-    ("3", "什么会影响微调的结果？", "What affects the result of fine-tuning?", "第 13–15 页：数据、训练设置、基础模型", "Slides 13–15: data, settings, base model"),
+    ("1", "什么是大模型微调？", "What is fine-tuning of a large model?", "第 3–10 页：从「模型只会猜下一个词」讲起，含对齐和增量预训练", "Slides 3–10: from first principles, incl. alignment and pretraining"),
+    ("2", "我的微调代码在哪、怎么跑、有哪些参数？", "Where is my code, how does it run, which parameters?", "第 11–13 页：流水线、train_lora.py、参数表", "Slides 11–13: pipeline, script, parameters"),
+    ("3", "什么会影响微调的结果？", "What affects the result of fine-tuning?", "第 14 页：数据、训练设置、基础模型", "Slide 14: data, settings, base model"),
 ]
 y = 1.65
 for n, zh, en, sub, suben in qs:
@@ -352,7 +352,7 @@ takeaway(s, "SLAKE 的答案大多只有一两个词，模型每道题只学到�
 # ---------------------------------------------------------------- 07 增量预训练
 s = new("增量预训练：先让模型读医学书，我是这样做的", "Continued pretraining (CPT): letting the model read medical text first")
 # ---------------------------------------------------------------- 07 body (BEGIN cpt steps)
-# 只讲增量预训练是什么、怎么做; 结果放在第 16 页「基础模型和阶段」。
+# 只讲增量预训练是什么、怎么做; 结果放在第 14 页「三类因素」。
 steps = [
     ("①", "准备语料", "英文医学教材 29 本 + 临床指南 + 中文医学百科，切成 ≤1,000 token 一段，共 24,043 段、1,937 万 token，每个来源留约 1% 做验证。",
      "Textbooks + guidelines + Chinese encyclopaedia: 24,043 chunks, 19.37M tokens; ~1% held out for validation."),
@@ -577,93 +577,40 @@ for r, row in enumerate(rows):
 takeaway(s, "学习率不是拍脑袋定的：5e-5、1e-4、2e-4 各短跑 120 步，事先定好规则，选验证损失在最好值 1% 以内的最小学习率，结果是 1e-4。",
          "the learning rate was chosen by a pre-registered sweep (5e-5 / 1e-4 / 2e-4, 120 steps each) → 1e-4.", y=6.28, h=0.74)
 
-# ---------------------------------------------------------------- 13 影响因素一：数据
-s = new("什么影响微调结果（一）：数据决定上限", "What affects the result (1): data sets the ceiling")
-pic(s, "mixer.png", 9.35, 1.55, w=3.25, h=1.85)
-cards = [
-    ("1. 数据量", "Amount", "大模型要在大数据上才学得出新本事。我们的问答微调用了约 2.8 万条，对照实验只用 SLAKE 4,919 道，对 35B 都太小。", "Large models need large data; our ~28k SFT items (4,919 in ablations) are too few for 35B."),
-    ("2. 数据质量", "Quality", "错题、重复题、混进测试题都会让模型学歪或分数虚高。我们去掉了 211 道 CMExam、117 道 MedMCQA、8 道 medical-o1 与测试题重复的题。", "Removed 211 + 117 + 8 training items that overlapped the test sets."),
-    ("3. 答案格式", "Answer format", "模型会模仿训练数据的说话方式。SLAKE 每道题只学 1–2 个词，模型就爱答短句。", "The model copies the style of its training answers: short answers → short replies."),
-    ("4. 数据配比", "Mixture", "只练看图短答题，模型偏向答 yes。混进 300 道三分类（yes / no / maybe）题，35B 上 PubMedQA macro-F1 从 61.4 升到 66.3。", "Adding 300 yes/no/maybe items raised 35B macro-F1 from 61.4 to 66.3."),
+# ---------------------------------------------------------------- 13 影响因素 (BEGIN factors slide)
+# 12-08 应用户要求, 原来三页 (数据 / 训练设置 / 基础模型和阶段) 合成一页, 只留重点。
+s = new("什么影响微调结果：三类因素", "What affects the result: three kinds of factors")
+cols = [
+    ("① 数据", "决定上限 · sets the ceiling", BG2, TEAL,
+     [("量：35B 要大数据，我们约 2.8 万条，偏少", "Amount: ~28k items is small for 35B"),
+      ("质量：去掉和测试题重复的题，不然分数虚高", "Quality: drop test-set overlaps"),
+      ("配比：混进 300 道 yes / no / maybe 题", "Mixture: add 300 yes/no/maybe items")],
+     "PubMedQA F1  61.4 → 66.3"),
+    ("② 训练设置", "只在上限内调 · tunes within it", BG1, NAVY,
+     [("学习率、训几轮、LoRA 大小、对话模板", "Learning rate, epochs, LoRA rank, template"),
+      ("每次只改一样东西（消融实验）", "Change one thing at a time (ablation)"),
+      ("重要结论至少跑 3 个种子", "At least 3 seeds before claiming an effect")],
+     "≥ 3 个种子 · seeds"),
+    ("③ 基础模型和阶段", "提升从哪来 · where gains come from", BG1, NAVY,
+     [("提升主要来自指令微调", "Gains come mainly from SFT"),
+      ("纯文字增量预训练：看图题没有明显帮助", "Text-only CPT: no clear gain on image QA"),
+      ("可能是数据太小，下一步换大数据再验证", "Likely too little data; re-test at scale")],
+     "SLAKE 封闭题  84.4 → 94.2"),
 ]
-for i, (h, en, zh, zen) in enumerate(cards):
-    x = 0.75 + (i % 2) * 4.25
-    y = 1.55 + (i // 2) * 2.3
-    b = box(s, x, y, 4.1, 2.15, BG1)
-    tf = btf(b, margin=0.14)
-    para(tf, [(h + "  ", NAVY, True), (en, GRAY, False)], 15.5, first=True)
-    para(tf, zh, 14, BODY, space=5)
-    para(tf, zen, 11, GRAY, space=3)
-tf = tb(s, 9.35, 3.45, 3.25, 2.6)
-bi(tf, "3B 上也一样：混 300 道就拿回了混 900 道约 92% 的效果，再多反而矫枉过正。",
-   "On 3B, 300 items recovered ~92% of the gain of 900.", 12.5, first=True, space=0)
-takeaway(s, "数据的量、质量、格式和配比，决定了模型最多能学到什么；训练设置只能在这个上限以内调。",
-         "the amount, quality, format and mixture of data set the ceiling; settings only tune within it.")
-
-# ---------------------------------------------------------------- 14 影响因素二：训练设置
-s = new("什么影响微调结果（二）：训练设置", "What affects the result (2): training settings")
-cards = [
-    ("5. 学习率", "Learning rate", "太大会学乱、忘掉旧本事；太小学不动。用学习率扫描来选，35B 消融里也试过 5e-5 和 2e-4。", "Chosen by sweep; 5e-5 and 2e-4 also tested in ablations."),
-    ("6. 轮数和步数", "Epochs / steps", "练少了学不会，练多了死记硬背、忘通用能力。消融里只训 1 轮，模型的可靠性变差。", "Too few: not learned; too many: memorised. One epoch hurt reliability."),
-    ("7. LoRA 设置", "LoRA setup", "rank 决定补丁容量，挂在哪些层决定能改哪部分。消融做过 rank 8 / 32，以及只挂注意力。", "Ablations on rank 8 / 32 and attention-only targets."),
-    ("8. 模板和算分位置", "Template / scored tokens", "训练和使用要用同一个对话模板和提示词。SFT 只算答案，CPT 全部都算；算错位置，模型会去学复述题目。", "Same chat template and prompts in training and use; SFT scores answers, CPT everything."),
-    ("9. 随机种子", "Random seed", "同一个配方换个种子，结果可能不一样。回放 0 的三个种子只有一个退化，回放 300 三个都退化。", "Same recipe, different seed, different result: run ≥ 3 seeds."),
-]
-for i, (h, en, zh, zen) in enumerate(cards):
-    if i < 3:
-        x, y, w = 0.75 + i * 4.0, 1.55, 3.85
-    else:
-        x, y, w = 0.75 + (i - 3) * 6.0, 3.85, 5.85
-    b = box(s, x, y, w, 2.15, BG2 if i == 4 else BG1)
-    tf = btf(b, margin=0.14)
-    para(tf, [(h + "  ", NAVY, True), (en, GRAY, False)], 15.5, first=True)
-    para(tf, zh, 14, BODY, space=5)
-    para(tf, zen, 11, GRAY, space=3)
-takeaway(s, "做实验要「每次只改一样」（消融），重要结论至少跑 3 个种子，才能分清是真效果还是运气。",
-         "change one thing at a time (ablation) and use at least 3 seeds before claiming an effect.")
-
-# ---------------------------------------------------------------- 15 影响因素三：基础模型和阶段
-s = new("什么影响微调结果（三）：基础模型和训练阶段", "What affects the result (3): base model and training stages")
-rows = [("35B 模型 / Model", "SLAKE 封闭题", "SLAKE 开放题"),
-        ("原版书生（不训练）Base", "84.4", "67.1"),
-        ("只做增量预训练 CPT only", "87.7", "64.3"),
-        ("A：只做指令微调 SFT only", "94.2", "85.0"),
-        ("B：先 CPT 再微调 CPT → SFT", "B − A：只有 PathVQA 显著（−0.8），其余都在误差内", ""),
-        ("C：再加推理训练 + reasoning", "C − B：只有 PneumoniaMNIST 显著（+1.3）", "")]
-tbl = s.shapes.add_table(len(rows), 3, Inches(0.75), Inches(1.55), Inches(6.9), Inches(3.4)).table
-for c, w in enumerate([3.1, 1.9, 1.9]):
-    tbl.columns[c].width = Inches(w)
-for r, row in enumerate(rows):
-    for c, t in enumerate(row):
-        cell = tbl.cell(r, c)
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = NAVY if r == 0 else (BG2 if r == 3 else (BG1 if r % 2 else RGBColor(255, 255, 255)))
-        cell.margin_left = cell.margin_right = Inches(0.08)
-        cell.vertical_anchor = MSO_ANCHOR.MIDDLE
-        tf = cell.text_frame
-        tf.word_wrap = True
-        para(tf, t, 12.5 if r else 12, RGBColor(255, 255, 255) if r == 0 else (NAVY if c == 0 else BODY),
-             r == 0 or (r == 3 and c > 0), first=True, align=PP_ALIGN.LEFT if c == 0 else PP_ALIGN.CENTER)
-for r in (4, 5):
-    tbl.cell(r, 1).merge(tbl.cell(r, 2))
-for r in range(len(rows)):
-    tbl.rows[r].height = Inches(0.55)
-tf = tb(s, 0.75, 5.2, 6.9, 0.9)
-para(tf, "封闭题 = 准确率，开放题 = 召回率；B、C 用配对自助法 95% 置信区间比较，单种子。Closed: accuracy; open: recall; paired bootstrap 95% CI, one seed.",
-     10.5, GRAY, first=True)
-tf = tb(s, 8.0, 1.55, 4.6, 4.5)
-pts = [
-    ("10. 基础模型", "起点和习惯都不一样。比如「不爱说 maybe」这个毛病，35B 原模型本来就有，不是微调造成的。",
-     "Base model: the 'never says maybe' habit came with the 35B base model."),
-    ("11. 训练阶段", "提升主要来自指令微调（84.4 → 94.2）。纯文字的增量预训练，对看图问答没有看到明显帮助。",
-     "Stages: gains come from SFT; text-only CPT showed no clear gain on image questions."),
-]
-for i, (h, zh, en) in enumerate(pts):
-    para(tf, h, 16, NAVY, True, first=(i == 0), space=0 if i == 0 else 14)
-    para(tf, zh, 13.5, BODY, space=3)
-    para(tf, en, 10.5, GRAY, space=2)
-takeaway(s, "小数据下看不出预训练的作用，这正好说明下一步要换成大数据，再检验「先预训练、再微调」是否有用。",
-         "with small data CPT shows no effect, so the next step is to re-test CPT → SFT on large data.")
+for i, (h, sub, fill, hc, pts, num) in enumerate(cols):
+    x = 0.75 + i * 4.0
+    box(s, x, 1.55, 3.85, 4.55, fill)
+    tf = btf(box(s, x, 1.55, 3.85, 0.95, hc), MSO_ANCHOR.MIDDLE, 0.15)
+    para(tf, h, 21, RGBColor(0xFF, 0xFF, 0xFF), True, first=True)
+    para(tf, sub, 11.5, RGBColor(0xFF, 0xFF, 0xFF), space=1)
+    tf = tb(s, x + 0.15, 2.65, 3.55, 2.4)
+    for k, (zh, en) in enumerate(pts):
+        bi(tf, [("• ", hc, True), (zh, None, None)], en, 15, first=(k == 0), space=0 if k == 0 else 9)
+    nb = box(s, x + 0.15, 5.2, 3.55, 0.72, RGBColor(0xFF, 0xFF, 0xFF))
+    para(btf(nb, MSO_ANCHOR.MIDDLE, 0.08), num, 15.5, hc, True, first=True, align=PP_ALIGN.CENTER)
+takeaway(s, "数据决定上限，训练设置只在上限内调；目前的提升主要来自指令微调。",
+         "data sets the ceiling, settings tune within it; current gains come mainly from SFT.")
+# ---------------------------------------------------------------- (END factors slide)
 
 # ---------------------------------------------------------------- 16 总结
 s = new("总结：三句话说清楚微调", "Summary: fine-tuning in three sentences")
