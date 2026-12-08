@@ -351,38 +351,32 @@ takeaway(s, "SLAKE 的答案大多只有一两个词，模型每道题只学到�
 
 # ---------------------------------------------------------------- 07 增量预训练
 s = new("增量预训练：先让模型读医学书，我是这样做的", "Continued pretraining (CPT): letting the model read medical text first")
+# ---------------------------------------------------------------- 07 body (BEGIN cpt steps)
+# 只讲增量预训练是什么、怎么做; 结果放在第 16 页「基础模型和阶段」。
 steps = [
-    ("① 准备语料", "英文医学教材 29 本 + 临床指南 + 中文医学百科，切成 ≤1,000 token 一段，共 24,043 段、1,937 万 token，留 1% 做验证。",
-     "Textbooks + guidelines + Chinese encyclopaedia: 24,043 chunks, 19.37M tokens; ~1% held out."),
-    ("② 格式", "纯文字，不套对话模板，每段末尾加结束符，每个 token 都算分。",
-     "Plain text, no chat template, every token scored (--mode pt)."),
-    ("③ 选学习率", "5e-5 / 1e-4 / 2e-4 各跑 120 步，验证损失 1.684 / 1.667 / 1.654；2e-4 只好 0.8%，按事先定的规则选 1e-4。",
-     "Sweep: 1.684 / 1.667 / 1.654; 2e-4 only 0.8% better, so 1e-4 by the pre-set rule."),
-    ("④ 正式训练", "1 轮，1,502 步，前 3% 预热，4 卡 3.1 小时。验证损失 1.735 → 1.596，一路下降，没有过拟合。",
-     "1 epoch, 1,502 steps, 3.1 h on 4 GPUs; validation loss 1.735 → 1.596."),
+    ("①", "准备语料", "英文医学教材 29 本 + 临床指南 + 中文医学百科，切成 ≤1,000 token 一段，共 24,043 段、1,937 万 token，每个来源留约 1% 做验证。",
+     "Textbooks + guidelines + Chinese encyclopaedia: 24,043 chunks, 19.37M tokens; ~1% held out for validation."),
+    ("②", "格式", "纯文字，不套对话模板，每段末尾加结束符，每个 token 都算分（--mode pt）。",
+     "Plain text, no chat template, an end token per chunk, every token scored (--mode pt)."),
+    ("③", "选学习率", "5e-5 / 1e-4 / 2e-4 各跑 120 步，比验证损失：1.684 / 1.667 / 1.654。2e-4 只好 0.8%，按事先定的规则选更小的 1e-4。",
+     "Sweep of 120 steps each: 1.684 / 1.667 / 1.654; 2e-4 is only 0.8% better, so the smaller 1e-4 by the pre-set rule."),
+    ("④", "正式训练", "1 轮，1,502 步，前 3% 预热，4 张卡 3.1 小时。验证损失 1.735 → 1.596，一路下降后变平，没有过拟合。",
+     "1 epoch, 1,502 steps, 3% warm-up, 3.1 h on 4 GPUs; validation loss 1.735 → 1.596, no overfitting."),
 ]
 y = 1.55
-for h, zh, en in steps:
-    b = box(s, 0.75, y, 6.15, 1.1, BG2 if h.startswith("④") else BG1)
-    tf = btf(b, MSO_ANCHOR.MIDDLE, 0.12)
-    para(tf, [(h + "  ", NAVY, True), (zh, None, None)], 12.5, first=True)
-    para(tf, en, 10, GRAY, space=2)
+for n, h, zh, en in steps:
+    fill = BG2 if n == "④" else BG1
+    box(s, 0.75, y, 11.85, 1.05, fill)
+    lab = box(s, 0.75, y, 2.35, 1.05, NAVY if n == "④" else TEAL)
+    tf = btf(lab, MSO_ANCHOR.MIDDLE, 0.1)
+    para(tf, f"{n} {h}", 20, RGBColor(0xFF, 0xFF, 0xFF), True, first=True, align=PP_ALIGN.CENTER)
+    t = tb(s, 3.25, y, 9.25, 1.05, MSO_ANCHOR.MIDDLE)
+    para(t, zh, 16, first=True)
+    para(t, en, 12, GRAY, space=3)
     y += 1.17
-b = box(s, 7.1, 1.55, 5.5, 1.95, BG3)
-tf = btf(b, margin=0.15)
-bi(tf, [("结果 ", NAVY, True), ("Result", GRAY, False)], None, 15, first=True, space=0)
-bi(tf, "损失降了，说明它确实在学医学文字；但看图题没有变好：只做 CPT，SLAKE 封闭题 84.4 → 87.7，开放题 67.1 → 64.3。先 CPT 再微调，和直接微调基本一样；3B 上也一样。",
-   "Loss fell, but image QA did not improve; CPT → SFT ≈ SFT alone, on both 3B and 35B.", 12.5, space=4)
-b = box(s, 7.1, 3.6, 5.5, 2.5, BG1)
-tf = btf(b, margin=0.15)
-bi(tf, [("我的理解：为什么没起作用 ", NAVY, True), ("Why", GRAY, False)], None, 15, first=True, space=0)
-why = [("量太小：1,937 万 token，基础模型的预训练是万亿级。", "Too small: 19.37M vs trillions of tokens."),
-       ("只有文字没有图：看图题要学「图像 ↔ 医学词」的对应，纯文字教不到。", "Text only: it cannot teach image–term links."),
-       ("后面 3 轮微调把差别追平：B 开头的损失只比 A 低一点（1.40 对 1.41）。", "Three SFT epochs erase the small head start.")]
-for zh, en in why:
-    bi(tf, [("• ", TEAL, True), (zh, None, None)], en, 12.5, space=5)
-takeaway(s, "损失降了 ≠ 模型变好。CPT 值不值得做看两点：语料够不够大，和要做的任务是不是同一种数据（我们要的是图文）。",
-         "lower loss ≠ a better model; CPT pays off only with enough data of the same kind as the task (image + text).")
+takeaway(s, "增量预训练就是拿医学文字接着做预训练：纯文字，每个 token 都算分；先小范围试学习率，再正式训练一轮。",
+         "CPT is more pretraining on medical text: plain text, every token scored; sweep the learning rate, then train one epoch.")
+# ---------------------------------------------------------------- (END cpt steps)
 
 # ---------------------------------------------------------------- 07b 语料长什么样 (BEGIN corpus slide)
 s = new("语料长什么样：三个来源各取一段原文", "What the CPT corpus looks like: one real chunk from each source")
