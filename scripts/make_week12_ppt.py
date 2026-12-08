@@ -465,15 +465,14 @@ tf = tb(s, 0.75, 4.0, 6.7, 2.2)
 pts = [
     ("总共 352 亿参数，但每个 token 只用约 30 亿：路由器从 256 个专家里挑 8 个。", "35B in total, ~3B active per token: the router picks 8 of 256 experts."),
     ("路由专家在代码里打包成一个三维大数组，不是普通线性层，标准 LoRA 挂不上去。", "Routed experts are one packed 3-D tensor, so standard LoRA cannot attach."),
-    ("现成工具 LLaMA-Factory 不认识这个模型，所以 35B 的训练循环是基于 transformers + peft 自己写的；3B 的 Qwen2.5-VL 用 LLaMA-Factory。", "LLaMA-Factory does not support it, so the 35B loop is custom (transformers + peft)."),
 ]
 for i, (zh, en) in enumerate(pts):
     bi(tf, [("• ", TEAL, True), (zh, None, None)], en, 13.5, first=(i == 0), space=0 if i == 0 else 7)
 tf = tb(s, 7.65, 4.65, 4.95, 1.5)
 bi(tf, "看图的能力（视觉塔）不动，只调语言模型怎么理解和回答：省显存，也不容易把看图能力训坏。",
    "The vision side stays frozen: cheaper, and image understanding is not damaged.", 12.5, first=True, space=0)
-takeaway(s, "MoE 的专家挂不上 LoRA，是现在的限制，也可能是方法上的创新点：怎么高效地微调专家。",
-         "experts cannot take LoRA today: a limitation, and a possible methodological contribution.")
+takeaway(s, "LoRA 挂在注意力层和共享专家；256 个路由专家打包成一个大数组，挂不上。",
+         "LoRA goes on attention and the shared expert; the 256 routed experts are one packed array and cannot take it.")
 
 # ---------------------------------------------------------------- 10 流水线和代码位置
 s = new("代码在哪：一条流水线，核心永远是同一个 train_lora.py", "Where the code is: one pipeline, always the same core training script")
