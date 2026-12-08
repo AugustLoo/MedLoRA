@@ -384,6 +384,43 @@ for zh, en in why:
 takeaway(s, "损失降了 ≠ 模型变好。CPT 值不值得做看两点：语料够不够大，和要做的任务是不是同一种数据（我们要的是图文）。",
          "lower loss ≠ a better model; CPT pays off only with enough data of the same kind as the task (image + text).")
 
+# ---------------------------------------------------------------- 07b 语料长什么样 (BEGIN corpus slide)
+s = new("语料长什么样：三个来源各取一段原文", "What the CPT corpus looks like: one real chunk from each source")
+SAMPLES = [
+    ("英文医学教材", "OpenMedText · 29 books · 7,678 chunks · 7.37M tokens",
+     "例：OpenStax《Anatomy and Physiology》", "Example: OpenStax Anatomy and Physiology",
+     "The simple squamous epithelium formed by type I alveolar cells is attached to a thin, elastic basement membrane. "
+     "… Taken together, the alveoli and capillary membranes form a respiratory membrane that is approximately 0.5 mm thick. "
+     "The respiratory membrane allows gases to cross by simple diffusion, allowing oxygen to be picked up by the blood for "
+     "transport and CO2 to be released into the air of the alveoli.\nRespiratory System: Asthma\nAsthma is common condition "
+     "that affects the lungs in both adults and children. …",
+     "讲肺泡的呼吸膜怎样交换氧气和二氧化碳，接着讲哮喘"),
+    ("临床指南（抽样）", "epfl-llm/guidelines · 5,409 chunks · 4.00M tokens",
+     "例：WikiDoc「奇静脉叶」", "Example: WikiDoc, azygos lobe",
+     "# Overview The azygos lobe is a normal variant that is found in 1% of anatomic specimens and on about 0.4% of chest "
+     "radiographs. …\n## Chest X-ray\n- The azygos lobe is usually well seen on the chest radiograph, where it is limited by "
+     "a fine, convex (relative to the mediastinum) line that crosses the apex of the right lung.\n## CT …",
+     "讲一种正常变异在胸片和 CT 上长什么样"),
+    ("中文医学百科（抽样）", "MMedC encyclopaedia · 10,956 chunks · 8.00M tokens",
+     "例：支气管肺癌的检查", "Example: work-up of lung cancer",
+     "检查（1）x线检查：正侧位胸片可见有：①肺门包块影或肺内孤立结节状病灶，肿块边缘毛糙，有时呈分叶状。②肺部炎症样浸润阴影。"
+     "③弥漫型结节状影。④癌性空洞……（2）痰脱落细胞检查：连续4～6次送检其阳性率可达70%～80%，并可早期诊断「隐性肺癌」。……",
+     "Chest X-ray signs and sputum cytology for lung cancer"),
+]
+for i, (h_zh, h_en, ex_zh, ex_en, text, gist) in enumerate(SAMPLES):
+    x = 0.75 + i * 4.0
+    b = box(s, x, 1.5, 3.85, 4.65, BG2 if i == 0 else BG1)
+    tf = btf(b, margin=0.14)
+    bi(tf, h_zh, h_en, 15, NAVY, True, first=True, space=0)
+    para(tf, [(ex_zh, TEAL, True)], 11.5, space=6)
+    para(tf, ex_en, 9.5, GRAY)
+    for k, line in enumerate(text.split("\n")):
+        para(tf, line, 11 if i < 2 else 11.5, BODY, space=8 if k == 0 else 3, name="Georgia" if i < 2 else FONT, line=1.08)
+    para(tf, [("→ ", TEAL, True), (gist, None, None)], 11.5, GRAY, space=8)
+takeaway(s, "语料是一段段纯文字，没有题目也没有答案；每段约 1,000 token，这里只截了开头。",
+         "plain text, no questions or answers; ~1,000 tokens per chunk, only the start is shown.")
+# ---------------------------------------------------------------- (END corpus slide)
+
 # ---------------------------------------------------------------- 08 LoRA
 s = new("为什么用 LoRA：原模型冻住，只训练旁边的小补丁", "Why LoRA: freeze the model, train only a small side patch")
 pic(s, "lora.png", 0.75, 1.5, w=5.4, h=3.1)
