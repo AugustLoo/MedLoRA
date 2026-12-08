@@ -431,7 +431,6 @@ pts = [
     ("挂在 250 个线性层上，可训练 19,169,280 个参数，只占 0.054%。", "250 layers; 19,169,280 trainable parameters = 0.054%."),
     ("B 一开始全是 0，所以训练开始时模型和原版一模一样，再慢慢学出改动。", "B starts at zero, so training starts from the exact original model."),
     ("训完只存补丁，约 77 MB；原模型约 73 GB。合并后就是平台上的「医学版」。", "The adapter is ~77 MB vs a 73 GB model; merged, it is the medical version."),
-    ("QLoRA = 先把原模型压成 4 bit 再挂 LoRA，更省显存。3B 在 T4（16 GB）上用 QLoRA；35B 用 bf16 + LoRA，不压缩。", "QLoRA = 4-bit base + LoRA: 3B on a 16 GB T4; 35B uses bf16 LoRA."),
 ]
 for i, (zh, en) in enumerate(pts):
     bi(tf, [("• ", TEAL, True), (zh, None, None)], en, 13, first=(i == 0), space=0 if i == 0 else 6)
