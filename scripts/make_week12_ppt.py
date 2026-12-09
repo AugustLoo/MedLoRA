@@ -613,23 +613,29 @@ takeaway(s, "数据决定上限，训练设置只在上限内调；目前的提�
 # ---------------------------------------------------------------- (END factors slide)
 
 # ---------------------------------------------------------------- 17 下一步
-s = new("下一步：用大数据，把预训练和微调的方法做扎实", "Next: large-scale data, and solid pretraining and fine-tuning methods")
+s = new("下一步：两边的数据都要大很多", "Next: much more data for both pretraining and fine-tuning")
 nxt = [
-    ("数据", "Data", "找 Rafi、Redoan 要科学数据中心整理好的大规模多模态数据，先把格式转换跑通。", "Get the prepared large-scale data from the data team; convert first."),
-    ("训练", "Training", "在大数据上重做「增量预训练 → 指令微调」：先冒烟测试几步看显存和速度，再正式训练。", "Redo CPT → SFT on large data: smoke test, then full run."),
-    ("方法创新", "Method", "读同类文章，看别人在预训练、微调上做了什么创新。候选：MoE 专家的高效微调、数据配比和回放、分阶段训练。", "Survey related work; candidates: expert-level PEFT, data mixture / replay, staged training."),
-    ("评测", "Evaluation", "我只留一个小验证集，判断训练有没有训好；系统评测交给评价组。", "Keep only a small validation set; full evaluation goes to the evaluation team."),
+    ("增量预训练：找更多医学语料", "CPT: far more medical text",
+     "现在只有教材 + 指南 + 百科，共 1,937 万 token；同类工作通常是几十亿到几百亿 token"
+     "（MMedC 255 亿，Meditron 约 480 亿），差了上千倍。要找更多医学语料补上，"
+     "比如 MMedC 里还没用的中文医学网页（29 万篇）。",
+     "We have 19.37M tokens; similar work uses billions (MMedC 25.5B, Meditron ~48B). "
+     "Collect much more medical text, e.g. the unused MMedC Chinese web corpus."),
+    ("指令微调：找 Rafi、Redoan 要数据", "SFT: data from Rafi and Redoan",
+     "现在约 2.8 万条；LLaVA-Med 用了 6 万条指令数据 + 60 万对图文，HuatuoGPT-Vision 约 130 万条。"
+     "拿科学数据中心清洗、对齐好的多模态数据，先问清楚条数和格式，把格式转换跑通，再冒烟测试、正式训练。",
+     "We have ~28k items; LLaVA-Med 60k + 600k pairs, HuatuoGPT-Vision ~1.3M. "
+     "Get the cleaned, aligned data; check counts and format, convert, smoke test, then train."),
 ]
 for i, (h, en, zh, zen) in enumerate(nxt):
-    x = 0.75 + (i % 2) * 6.0
-    y = 1.55 + (i // 2) * 2.0
-    b = box(s, x, y, 5.85, 1.85, BG2 if i == 2 else BG1)
-    tf = btf(b, margin=0.15)
-    para(tf, [(f"{i + 1}. {h}  ", NAVY, True), (en, GRAY, False)], 16, first=True)
+    y = 1.55 + i * 2.05
+    b = box(s, 0.75, y, 11.85, 1.9, BG1)
+    tf = btf(b, margin=0.18)
+    para(tf, [(f"{i + 1}. {h}  ", NAVY, True), (en, GRAY, False)], 17, first=True)
     para(tf, zh, 15, BODY, space=6)
     para(tf, zen, 11.5, GRAY, space=3)
-takeaway(s, "想请老师确认：大规模数据大概什么时候能拿到？创新方向先从哪一个开始？",
-         "please confirm when the large-scale data will be ready and which method direction to start with.", y=5.7, h=0.8)
+takeaway(s, "想请老师确认：大规模数据大概什么时候能拿到？是图文配对，还是问答？",
+         "please confirm when the large-scale data will be ready, and whether it is image–text pairs or QA.", y=5.7, h=0.8)
 
 prs.save(OUT)
 print("saved", OUT, "slides", len(prs.slides))
