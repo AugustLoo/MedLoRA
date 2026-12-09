@@ -612,28 +612,6 @@ takeaway(s, "数据决定上限，训练设置只在上限内调；目前的提�
          "data sets the ceiling, settings tune within it; current gains come mainly from SFT.")
 # ---------------------------------------------------------------- (END factors slide)
 
-# ---------------------------------------------------------------- 16 总结
-s = new("总结：三句话说清楚微调", "Summary: fine-tuning in three sentences")
-sums = [
-    ("微调是什么", "What it is", "在已经训好的大模型上，用「问题 → 标准答案」的数据，继续跑「猜下一个词」的循环，只给答案算分，让它学会按我们要的方式回答医学问题。",
-     "Keep running the next-token loop on question → answer data, scoring only the answer."),
-    ("我怎么做", "How I do it", "原模型冻住，用 LoRA 只训练 0.054% 的参数；同一个 train_lora.py，按「增量预训练 → 问答微调 → 推理训练」接力训练，再合并、部署到平台。",
-     "Frozen model + LoRA (0.054%); one script, three chained stages; merge and serve."),
-    ("什么影响结果", "What matters", "首先是数据（量、质量、格式、配比），其次是训练设置（学习率、轮数、LoRA、算分位置），最后是基础模型、训练阶段和随机性。",
-     "Data first, then training settings, then the base model, stage order and randomness."),
-]
-y = 1.6
-for i, (h, en, zh, zen) in enumerate(sums):
-    c = box(s, 0.75, y, 2.6, 1.35, NAVY)
-    tf = btf(c, MSO_ANCHOR.MIDDLE, 0.1)
-    para(tf, h, 18, RGBColor(255, 255, 255), True, PP_ALIGN.CENTER, first=True)
-    para(tf, en, 11.5, RGBColor(0xCB, 0xD5, 0xE1), False, PP_ALIGN.CENTER)
-    b = box(s, 3.5, y, 9.1, 1.35, BG1)
-    tf = btf(b, MSO_ANCHOR.MIDDLE, 0.16)
-    para(tf, zh, 15, BODY, first=True)
-    para(tf, zen, 11, GRAY, space=3)
-    y += 1.55
-
 # ---------------------------------------------------------------- 17 下一步
 s = new("下一步：用大数据，把预训练和微调的方法做扎实", "Next: large-scale data, and solid pretraining and fine-tuning methods")
 nxt = [
