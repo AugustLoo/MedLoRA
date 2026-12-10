@@ -520,29 +520,69 @@ takeaway(s, "不同实验不是不同代码，而是同一个训练脚本 + 不�
 
 # ---------------------------------------------------------------- 11 train_lora.py 六件事
 s = new("train_lora.py 一共做 6 件事", "What train_lora.py does, in six steps")
+# 每张卡: 标题, 一句话, train_lora.py 里对应的代码 (节选, 第一行注明行号)
 steps = [
-    ("① 加载模型", "Load", "bf16 精度；按层切到 4 张卡（device_map=auto）；开梯度检查点，用时间换显存。"),
-    ("② 挂 LoRA", "Attach LoRA", "r16、α32，挂在注意力层和共享专家上；三步训练用 --init-adapter 接着上一步的补丁练。"),
-    ("③ 准备数据", "Build samples", "套对话模板、关思考模式；图片限制在 512×512 以内；题目部分标签填 −100。"),
-    ("④ 打包成批", "Collate", "一次放 4 道题，长度补齐，标出哪些位置是真内容（注意力掩码）。"),
-    ("⑤ 训练循环", "Train loop", "前向 → 损失 → 反向 → AdamW 更新；攒 4 次梯度更新一次（有效 batch 16）；梯度裁剪 1.0；预热后余弦下降。"),
-    ("⑥ 保存", "Save", "每 100 步存一次检查点，断了能接着跑；训完只存补丁（约 77 MB）。"),
+    ("① 加载模型", "Load", "bf16 精度，自动分到 4 张卡；原模型全部冻住；用时间换显存。",
+     ["# 第 258–264 行（节选）",
+      "model = AutoModelForImageTextToText.from_pretrained(",
+      "    …, dtype=torch.bfloat16, device_map=\"auto\", …)",
+      "for p in model.parameters():",
+      "    p.requires_grad_(False)",
+      "model.gradient_checkpointing_enable(…)"]),
+    ("② 挂 LoRA", "Attach LoRA", "r16、α32，挂在注意力层和共享专家上；三步训练接着上一步的补丁练。",
+     ["# 第 267–270 行",
+      "cfg = LoraConfig(r=args.rank, lora_alpha=args.alpha,",
+      "    lora_dropout=args.dropout,",
+      "    target_modules=LORA_TARGETS[args.targets], …)",
+      "model = get_peft_model(model, cfg)",
+      "if args.init_adapter: …  # 读进上一步的补丁"]),
+    ("③ 准备数据", "Build samples", "图片缩到 512×512 以内；套对话模板、关思考；题目部分标签填 −100。",
+     ["# 第 115、120、181 行（节选）",
+      "img = resize_to(Image.open(…), self.max_pixels)",
+      "prompt = self.proc.apply_chat_template(msgs, …,",
+      "    enable_thinking=False)",
+      "labels = torch.cat([torch.full((…,), -100), tgt])"]),
+    ("④ 打包成批", "Collate", "一次 4 道题，补齐到一样长；补出来的位置不算分、不看。",
+     ["# 第 237–241 行",
+      "n = max(len(x[\"input_ids\"]) for x in items)",
+      "batch = {\"input_ids\": pad(\"input_ids\", pad_id),",
+      "         \"labels\": pad(\"labels\", -100),",
+      "         \"attention_mask\": pad(\"attention_mask\", 0)}"]),
+    ("⑤ 训练循环", "Train loop", "前向 → 损失 → 反向；攒 4 批更新一次（有效 batch 16）；裁剪 1.0。",
+     ["# 第 468–478 行（节选）",
+      "reset_rope_cache(holders)   # 修 bug 加的",
+      "loss = model(**batch).loss / args.accum",
+      "loss.backward()",
+      "if micro % args.accum: continue   # 攒 4 批",
+      "clip_grad_norm_(params, 1.0)",
+      "opt.step(); sched.step()"]),
+    ("⑥ 保存", "Save", "每 100 步存一次检查点，断了能接着跑；训完只存补丁（约 77 MB）。",
+     ["# 第 496–499、511 行",
+      "if step % args.save_steps == 0:",
+      "    model.save_pretrained(ckpt)   # 检查点",
+      "    torch.save({\"opt\": …, \"step\": step}, …)",
+      "model.save_pretrained(out)   # 训完只存补丁"]),
 ]
-for i, (h, en, d) in enumerate(steps):
+CODE_BG = RGBColor(0x1E, 0x29, 0x3B)
+for i, (h, en, d, code) in enumerate(steps):
     x = 0.75 + (i % 3) * 4.0
-    y = 1.55 + (i // 3) * 2.05
-    b = box(s, x, y, 3.85, 1.9, BG2 if i == 4 else BG1)
+    y = 1.5 + (i // 3) * 2.38
+    b = box(s, x, y, 3.85, 2.28, BG2 if i == 4 else BG1)
     tf = btf(b, margin=0.14)
-    para(tf, [(h + "  ", NAVY, True), (en, GRAY, False)], 15.5, first=True)
-    para(tf, d, 14.5, BODY, space=6)
-b = box(s, 0.75, 5.7, 11.85, 1.2, RGBColor(0xFE, 0xF3, 0xF2))
-bar = box(s, 0.75, 5.7, 0.09, 1.2, RED, shape=MSO_SHAPE.RECTANGLE)
-tf = btf(b, MSO_ANCHOR.MIDDLE, 0.1)
+    para(tf, [(h + "  ", NAVY, True), (en, GRAY, False)], 14, first=True)
+    para(tf, d, 11.5, BODY, space=4)
+    cb = box(s, x + 0.12, y + 0.98, 3.61, 1.18, CODE_BG, radius=0.04)
+    tf = btf(cb, MSO_ANCHOR.MIDDLE, 0.08)
+    for k, t in enumerate(code):
+        para(tf, t, 8.5, RGBColor(0x94, 0xA3, 0xB8) if k == 0 else RGBColor(0xE2, 0xE8, 0xF0),
+             first=(k == 0), name=MONO)
+b = box(s, 0.75, 6.28, 11.85, 0.66, RGBColor(0xFE, 0xF3, 0xF2))
+bar = box(s, 0.75, 6.28, 0.09, 0.66, RED, shape=MSO_SHAPE.RECTANGLE)
+tf = btf(b, MSO_ANCHOR.MIDDLE, 0.06)
 tf.margin_left = Inches(0.3)
-bi(tf, [("我自己修过的 bug：", RED, True), ("训练跑到第 1,745 步崩溃。原因是纯文字题和图片题混在一起时，模型缓存的位置编码（rope_deltas）没有清掉，"
-         "下一批沿用了上一批的位置。改成每次前向之前先清空缓存，问题解决。", None, None)],
-   "A bug I fixed: a crash at step 1,745; the cached position offsets (rope_deltas) leaked between text-only and image batches; reset before every forward pass.",
-   13.5, first=True, space=0)
+bi(tf, [("我修过的 bug：", RED, True), ("训练到第 1,745 步崩溃，原因是上一批的位置编码（rope_deltas）没清掉；现在每次前向前先清空（⑤ 第 468 行）。", None, None)],
+   "Bug I fixed: a crash at step 1,745 from stale rope_deltas between batches; now reset before every forward pass (line 468).",
+   12, first=True, space=0)
 
 # ---------------------------------------------------------------- 12 参数表
 s = new("关键参数：每个数字是什么意思、调大调小会怎样", "Key hyperparameters: what each one means and what happens if you change it")
