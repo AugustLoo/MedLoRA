@@ -1,0 +1,135 @@
+{
+ "guidelines": {
+  "use": "cpt",
+  "records": 37970,
+  "chars": 458320214,
+  "tok_per_char": 0.2206,
+  "tokens_est": 101127216
+ },
+ "mmedc_zh_smallscale": {
+  "use": "cpt",
+  "records": 75800,
+  "chars": 186559098,
+  "tok_per_char": 0.6425,
+  "tokens_est": 119873537
+ },
+ "huatuo_encyclopedia": {
+  "use": "cpt",
+  "records": 362420,
+  "chars": 201427775,
+  "tok_per_char": 0.5943,
+  "tokens_est": 119710635
+ },
+ "shibing624_encyclopedia": {
+  "use": "cpt",
+  "records": 361420,
+  "chars": 199837734,
+  "tok_per_char": 0.5911,
+  "tokens_est": 118128994
+ },
+ "shibing624_book_zh": {
+  "use": "cpt",
+  "records": 8475,
+  "chars": 14729021,
+  "tok_per_char": 0.6216,
+  "tokens_est": 9156126
+ },
+ "baai_med_zh_high_2of12": {
+  "use": "cpt",
+  "records": 512234,
+  "chars": 1009968854,
+  "tok_per_char": 0.5805,
+  "tokens_est": 586281623
+ },
+ "huatuo_sft_v1": {
+  "use": "sft",
+  "records": 226042,
+  "chars": 112106361,
+  "tok_per_char": 0.5436,
+  "tokens_est": 60945192
+ },
+ "huatuo2_sft_gpt4": {
+  "use": "sft",
+  "records": 142248,
+  "chars": 80128258,
+  "tok_per_char": 0.5486,
+  "tokens_est": 43956204
+ },
+ "disc_med_sft": {
+  "use": "sft",
+  "records": 464898,
+  "chars": 267096839,
+  "tok_per_char": 0.5394,
+  "tokens_est": 144077585
+ },
+ "chatmed_consult": {
+  "use": "sft",
+  "records": 549326,
+  "chars": 129162181,
+  "tok_per_char": 0.549,
+  "tokens_est": 70912822
+ },
+ "cmtmedqa": {
+  "use": "sft",
+  "records": 68023,
+  "chars": 44065667,
+  "tok_per_char": 0.5394,
+  "tokens_est": 23767130
+ },
+ "ultramedical": {
+  "use": "sft",
+  "records": 409593,
+  "chars": 1223738829,
+  "tok_per_char": 0.2137,
+  "tokens_est": 261508960
+ },
+ "huatuo_kgqa": {
+  "use": "sft",
+  "records": 796444,
+  "chars": 41945414,
+  "tok_per_char": 0.6693,
+  "tokens_est": 28074235
+ },
+ "medmcqa_train": {
+  "use": "sft",
+  "records": 182822,
+  "chars": 124811926,
+  "tok_per_char": 0.2802,
+  "tokens_est": 34976304
+ },
+ "cmexam_train": {
+  "use": "sft",
+  "records": 54497,
+  "chars": 14630324,
+  "tok_per_char": 0.7021,
+  "tokens_est": 10271892
+ },
+ "mmedbench_train": {
+  "use": "sft",
+  "records": 45048,
+  "chars": 38220848,
+  "tok_per_char": 0.3246,
+  "tokens_est": 12405859
+ },
+ "medical_o1": {
+  "use": "sft",
+  "records": 39875,
+  "chars": 73054819,
+  "tok_per_char": 0.3064,
+  "tokens_est": 22387491
+ },
+ "medreason": {
+  "use": "sft",
+  "records": 32682,
+  "chars": 110549752,
+  "tok_per_char": 0.2231,
+  "tokens_est": 24668943
+ },
+ "medical_r1_zh": {
+  "use": "sft",
+  "records": 17000,
+  "chars": 67348690,
+  "tok_per_char": 0.4624,
+  "tokens_est": 31143106
+ }
+}

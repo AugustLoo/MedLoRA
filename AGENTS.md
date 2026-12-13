@@ -272,9 +272,15 @@ python scripts/summarize_seed43.py      # 或 summarize_3stage.py; 新实验照�
 bash scripts/server/dl_cpt.sh        # 第①步语料: OpenMedText 教材 (失败时用 dl_omt.sh 逐个文件下)、临床指南、MMedC 中文
 bash scripts/server/dl_sft35.sh      # 第②③步: HuatuoGPT、DISC-Med、CMExam、MedMCQA、medical-o1
 bash train/interns2/run_cpt35.sh data && bash train/interns2/run_sft35.sh data2 && bash train/interns2/run_sft35.sh data3
+# 12-13 扩充 (纯文字约 5 GB): 华佗 2 代 / ChatMed / CMtMedQA / UltraMedical / 知识图谱问答 / MMedBench / MedReason / R1 中文,
+# 预训练加华佗百科问答、shibing624 百科与中文教材、BAAI 中文高质量医学网页 2/12 片。日志 logs/dl_more.log
+bash scripts/server/dl_more.sh
+# 数每个来源多少条 / 字 / token (按 Intern-S2 分词器抽样实测), 只出计数, 可带回本机 results/
+envs/s2train/bin/python scripts/count_corpora.py logs/corpus_inventory_<日期>.json
 ```
 
-数据来源、许可、清洗规则见 `docs/PLAN_35B_CPT.md` 和 `docs/cards/DATA_CARD.md`。
+- **主机上 hf-mirror 只有约 100 KB/s** (流量限速), `huggingface.co` 连不上; **ModelScope 有 20–40 MB/s**, 能在 ModelScope 找到的数据集优先从那里下 (`https://www.modelscope.cn/datasets/<owner>/<name>/resolve/master/<文件>`, 查文件列表用 `/api/v1/datasets/<owner>/<name>/repo/tree?Revision=master&Root=/&Recursive=true`)。名字可能不同, 如 ChatMed 在 `xiaofengalg/ChatMed_Consult_Dataset`。
+- 数据来源、许可、清洗规则见 `docs/PLAN_35B_CPT.md` 和 `docs/cards/DATA_CARD.md`。
 
 ### 4.9 人工提问试用 (主机, 要借卡)
 
@@ -356,7 +362,9 @@ PDF 用 Edge 无头打印, 重出前先关掉正开着的 PDF。不要把准备�
 - 开题答辩 (2026-12-07 18:30 腾讯会议, 每人 3 分钟 + 2 分钟问答; 主持 Yao Zhou, 参会 Haixian Zhang / Yao Zhou / Lei Xu): `python scripts/make_defense_ppt.py docs/weekly/defense_1207/Proposal_Defense_LOO_CHUN_QIAN.pptx` (英文 8 页, 内容同表 3, 第 5 页是 SLAKE 测试集一张胸部 CT 的原版 vs 微调对比, 图在 `docs/weekly/defense_1207/img/`); 中英对照讲稿与 12 个预备问答 `docs/weekly/defense_1207/Proposal_Defense_Script_QA.pdf` (约 270 词); 提词器 `docs/weekly/defense_1207/提词器_开题答辩.html` (同目录 build_teleprompter.py 生成, 沿用 Granular Computing Milestone 提词器的版面)。会后把老师的问题和建议写进表 3 第 3 页会议记录。
 - 下一步: 向数据组要大规模多模态数据并跑通格式转换; 大数据上重做 CPT → SFT; 调研同类文章找方法创新 (候选: MoE 专家的参数高效微调、数据配比与回放、分阶段训练)。
 - **12-10 导师对汇报的意见** (增量预训练没稳定提升的三个可能原因, 要综合考虑): ① 学到知识但不会用来答题 (预训练没有问答形式) ② 按 1,000 token 硬切把上下文切断 ③ 语料太少 (1,937 万 token vs 同类几十亿)。计划 PDF 在仓库外 `C:/Users/Y4/fyp/下一步计划_2026-12-10.pdf`。
-- **12-12 训练数据调研已完成** (仓库外 `C:/Users/Y4/fyp/训练数据调研_2026-12-12.pdf`, 6 页, 数字已对照论文原文 / Hub 数据页): 同类纯文字医学模型预训练 2 亿–1,290 亿 token, 看图模型对齐 60 万–2,500 万条、微调 6 万–1,000 万条; 列了能下载的预训练 (文字 / 图文) 与微调 (看图 / 文字) 公开数据及许可。要点: (1) **主机上现成就有约 3 亿 token 干净文本**, 不用下载: `cpt_corpora/guidelines/open_guidelines.jsonl` 全量 37,970 篇约 9,600 万 token (现只用 400 万), `cpt_corpora/mmedc/Chinese.zip` 里 `SmallScaleCorpora_ZH` 约 1.9 亿 token (现只用 800 万); 同一 zip 的 `FilteredCorpus_Chinese` 约 33 亿 token 但广告多, 要先做质量过滤。(2) **主机系统盘 878 GB 已用 98%, 只剩约 24 GB**, PubMedVision (约 60 GB)、PMC-VQA (22 GB)、GMAI-VL-5.5M (152 GB) 都放不下; 共享盘 `/home/share` 12-12 还剩约 968 GB (7 T 用了 86%), 用前先跟老师和同学说。共享盘上已有 `MIMIC/mimic-cxr-jpg` (2.1.0) + `mimic-cxr-reports`、`chexpert_plus`、`nih_chestxray14`; MIMIC 的使用协议要求每个使用者都有 PhysioNet 认证, 用前先问清楚是谁下的、能不能用。(3) 速度按实测 (4 卡): 预训练 1 亿 token ≈ 16 h, 微调 / 图文 10 万条 1 轮 ≈ 11 h。建议分三档: 主机现成 3 亿 token 按段落重切 → 下载公开图文与问答 (对齐约 50 万、微调约 30 万) → 并入 Rafi / Redoan 的平台数据。给 Rafi (多模态对齐) 和 Redoan (统一分词) 的英文消息已分别写好, 由用户发送。
+- **12-12 训练数据调研已完成** (仓库外 `C:/Users/Y4/fyp/训练数据调研_2026-12-12.pdf`, 6 页, 数字已对照论文原文 / Hub 数据页): 同类纯文字医学模型预训练 2 亿–1,290 亿 token, 看图模型对齐 60 万–2,500 万条、微调 6 万–1,000 万条; 列了能下载的预训练 (文字 / 图文) 与微调 (看图 / 文字) 公开数据及许可。要点: (1) **主机上现成就有约 2.3 亿 token 干净文本** (12-13 用 Intern-S2 分词器实测; 原写 3 亿是按论文口径估的, PDF 已改), 不用下载: `cpt_corpora/guidelines/open_guidelines.jsonl` 全量 37,970 篇约 1.01 亿 token (只数 clean_text; 现只用 400 万), `cpt_corpora/mmedc/Chinese.zip` 里 `SmallScaleCorpora_ZH` 约 1.2 亿 token (现只用 800 万); 同一 zip 的 `FilteredCorpus_Chinese` 约 33 亿 token 但广告多, 要先做质量过滤。(2) **主机系统盘 878 GB 已用 98%, 只剩约 24 GB**, PubMedVision (约 60 GB)、PMC-VQA (22 GB)、GMAI-VL-5.5M (152 GB) 都放不下; 共享盘 `/home/share` 12-12 还剩约 968 GB (7 T 用了 86%), 用前先跟老师和同学说。共享盘上已有 `MIMIC/mimic-cxr-jpg` (2.1.0) + `mimic-cxr-reports`、`chexpert_plus`、`nih_chestxray14`; MIMIC 的使用协议要求每个使用者都有 PhysioNet 认证, 用前先问清楚是谁下的、能不能用。(3) 速度按实测 (4 卡): 预训练 1 亿 token ≈ 16 h, 微调 / 图文 10 万条 1 轮 ≈ 11 h。建议分三档: 主机现成 3 亿 token 按段落重切 → 下载公开图文与问答 (对齐约 50 万、微调约 30 万) → 并入 Rafi / Redoan 的平台数据。给 Rafi (多模态对齐) 和 Redoan (统一分词) 的英文消息已分别写好, 由用户发送。
+- **12-13 公开文字语料已下到主机** (`bash scripts/server/dl_more.sh`, 约 5 GB, 系统盘剩 19 GB), 计数 `results/corpus_inventory_2026-12-13.json` (Intern-S2 分词器抽样实测): 预训练可用约 9.4 亿 token = 主机原有 2.3 亿 (指南 1.01 亿 + MMedC 中文小规模 1.2 亿 + 教材 0.07 亿) + 华佗百科问答 36 万条 1.2 亿 (问答形式, 对应原因①) + shibing624 中文教材 0.09 亿 + BAAI 中文高质量医学网页 2/12 片 5.9 亿 (全 12 片约 33 亿, 要共享盘)。**shibing624 的百科 (361,420 条) 与华佗百科问答 (362,420 条) 基本同一份, 只算一次**。微调可用约 303 万条: 对话 / 问答 186 万 (华佗 v1 / 2 代、DISC、ChatMed、CMtMedQA、UltraMedical) + 知识图谱短问答 80 万 + 带解析考题 37 万 (MedMCQA、CMExam、MMedBench 训练划分、medical-o1、MedReason、R1 中文)。用前要去重, 并查与考卷 (CMExam / MedMCQA / PubMedQA 等测试划分) 有无重题。图文数据 (PubMedVision 约 60 GB 等) 还没下, 等老师 / 管理员同意用 `/home/share`。Rafi、Redoan 的消息用户 12-13 已发, 等回复。
+- **第 13 周周报 (12-17)**: `python scripts/make_week13_ppt.py docs/weekly/Weekly_Report_Template.pptx` → `docs/weekly/week13/Topic6_WeeklyReport13.pptx` + 同目录讲稿 `_Script.md` (统一模板 10 页, 数字从上面的 inventory 读)。内容: 三个原因 → 下一轮 A 原版 / B 加量 / C 改切法 (按段落装进 4,096) / D 加问答形式, 每次只改一样; 第 7 页是数据盘点表; 第 10 页四个问题 (预训练目标、共享盘与 MIMIC、多借卡、CC BY-NC 数据)。用户改过 PPT 后不要再重跑覆盖。
 
 以下是 11-20 的旧待办 (已暂停, 仅供查):
 
